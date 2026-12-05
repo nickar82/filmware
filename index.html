@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Filmware</title>
-<meta name="description" content="Filmware: every movie with posters, ratings from IMDb, Rotten Tomatoes and Metacritic, trailers, cast, reviews and where to watch.">
+<title>Flickhoney</title>
+<meta name="description" content="Flickhoney: every movie with posters, ratings from IMDb, Rotten Tomatoes and Metacritic, trailers, cast, reviews and where to watch.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="reel" viewBox="8 8 204 204"><circle cx="110" cy="110" r="100" fill="#FDBA12"/><g fill="#0a0a0a"><polygon points="141,48 125.5,74.8 94.5,74.8 79,48 94.5,21.2 125.5,21.2"/><polygon points="194.7,79 179.2,105.8 148.2,105.8 132.7,79 148.2,52.2 179.2,52.2"/><polygon points="194.7,141 179.2,167.8 148.2,167.8 132.7,141 148.2,114.2 179.2,114.2"/><polygon points="141,172 125.5,198.8 94.5,198.8 79,172 94.5,145.2 125.5,145.2"/><polygon points="87.3,141 71.8,167.8 40.8,167.8 25.3,141 40.8,114.2 71.8,114.2"/><polygon points="87.3,79 71.8,105.8 40.8,105.8 25.3,79 40.8,52.2 71.8,52.2"/></g><circle cx="110" cy="110" r="15" fill="#fff"/></symbol>
+</defs></svg>
 
 <header class="nav">
-  <a class="logo" href="#" aria-label="Filmware home"><span class="reel" aria-hidden="true"></span>FILMWARE</a>
+  <a class="logo" href="#" aria-label="Flickhoney home"><svg class="mark" aria-hidden="true"><use href="#reel"/></svg><span class="word">FLICK<b>HONEY</b></span></a>
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
@@ -24,6 +29,7 @@
   <form class="search" id="searchForm" role="search">
     <input id="q" type="search" placeholder="Search movies" aria-label="Search movies" autocomplete="off">
   </form>
+  <button class="btn pro-btn" id="navPro" data-open-pro>Go Pro</button>
   <button class="icon" id="openSettings" aria-label="Settings" title="Settings">⚙</button>
 </header>
 
@@ -46,6 +52,8 @@
       </div>
     </div>
   </section>
+
+  <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
     <div class="wrap"><h2>Browse by genre</h2><div class="chips" id="genreChips"></div></div>
@@ -77,17 +85,14 @@
     <div class="wrap">
       <div class="listhead">
         <h2>My lists</h2>
-        <div class="tabs" role="tablist">
-          <button class="chip" data-tab="to" aria-pressed="true"><span data-icon="to"></span>To watch <b data-n="to">0</b></button>
-          <button class="chip" data-tab="seen" aria-pressed="false"><span data-icon="seen"></span>Watched <b data-n="seen">0</b></button>
-          <button class="chip" data-tab="up" aria-pressed="false"><span data-icon="up"></span>Liked <b data-n="up">0</b></button>
-          <button class="chip" data-tab="down" aria-pressed="false"><span data-icon="down"></span>Disliked <b data-n="down">0</b></button>
-        </div>
         <div class="tools">
           <button class="btn ghost" id="exportBtn">Export</button>
           <label class="btn ghost" for="importFile">Import</label><input type="file" id="importFile" accept=".json,application/json" hidden>
         </div>
       </div>
+      <div class="chips" id="tabs" role="tablist" aria-label="Lists"></div>
+      <div id="listTools"></div>
+      <div id="statsBox" hidden></div>
       <div class="grid" id="listGrid"></div>
     </div>
   </section>
@@ -95,10 +100,12 @@
 
 <main id="moviePage" hidden></main>
 
+<div class="wrap adwrap"><div class="adband" data-ad="footer"></div></div>
+
 <footer class="foot">
   <div class="wrap">
-    <div><a class="logo" href="#"><span class="reel" aria-hidden="true"></span>FILMWARE</a>
-    <p>A Nickar Electronic Games '82 project · <a href="https://www.nickar82.com">nickar82.com</a></p></div>
+    <div><a class="logo" href="#"><svg class="mark" aria-hidden="true"><use href="#reel"/></svg><span class="word">FLICK<b>HONEY</b></span></a>
+    <p>A Nickar Electronic Games '82 project · <a href="https://www.nickar82.com" target="_blank" rel="noopener">nickar82.com</a> · <a href="#" data-open-pro>Flickhoney Pro</a></p></div>
     <p class="credit">Movie data and images from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>. Ratings from <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>.</p>
   </div>
 </footer>
@@ -109,7 +116,7 @@
   <form class="mbox setbox" id="settingsForm">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
     <h2 id="setTitle">Settings</h2>
-    <p class="mut" id="setIntro">Filmware needs a free TMDB key to load movies.</p>
+    <p class="mut" id="setIntro">Flickhoney needs a free TMDB key to load movies.</p>
     <label>TMDB API key or read access token
       <input id="sTmdb" type="password" autocomplete="off" required placeholder="Paste your TMDB key">
     </label>
@@ -133,6 +140,10 @@
   <button class="lbnav next" id="lbNext" aria-label="Next screenshot">›</button>
   <p id="lbCount"></p>
 </div>
+
+<div class="modal" id="proModal" role="dialog" aria-modal="true" aria-labelledby="proTitle" hidden><div class="mbox probox" id="proBox"></div></div>
+
+<div class="modal" id="listModal" role="dialog" aria-modal="true" aria-label="Lists" hidden><div class="mbox" id="listBox"></div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

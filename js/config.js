@@ -1,4 +1,4 @@
-// Filmware settings.
+// Flickhoney settings.
 // You can paste your keys here, OR leave them empty and enter them in the
 // site's Settings window (they are then saved in your browser only).
 //
@@ -11,9 +11,35 @@
 // in this file. That is normal for TMDB/OMDb free keys, but you can move
 // the calls to a small server later if you want to hide them.
 
-window.FILMWARE_CONFIG = {
+window.FLICKHONEY_CONFIG = {
   TMDB_KEY: "b1cb0268943576c44f7f7c1c0d82c066",
   OMDB_KEY: "c755acd3",
   COUNTRY: "GR",      // where-to-watch country (two-letter code)
-  LANGUAGE: "en-US"   // movie text language, e.g. "el-GR" for Greek
+  LANGUAGE: "en-US",  // movie text language, e.g. "el-GR" for Greek
+
+  // ---- Ads (Google AdSense) ----
+  // Leave CLIENT empty until your AdSense account is approved. Until then the
+  // ad spaces show a small "Go Pro" banner instead. Pro members never see ads.
+  ADS: {
+    CLIENT: "",            // e.g. "ca-pub-1234567890123456"
+    SLOTS: {               // ad unit IDs from AdSense > Ads > By ad unit
+      home: "",            // wide banner under Discover
+      grid: "",            // in-feed ad between movie posters
+      movie: "",           // on each movie page
+      footer: ""           // above the footer
+    }
+  },
+
+  // ---- Flickhoney Pro (Lemon Squeezy) ----
+  PRO: {
+    PRICE_MONTHLY: "$1.99",
+    PRICE_YEARLY: "$19.90",          // 10 x 1.99 = 2 months free
+    MONTHLY_URL: "",                 // Lemon Squeezy checkout link for the monthly plan
+    YEARLY_URL: "",                  // Lemon Squeezy checkout link for the yearly plan
+    STORE_ID: "",                    // your Lemon Squeezy store ID (number), stops keys from other stores
+    PRODUCT_IDS: [],                 // e.g. [123456] - the Pro product ID
+    // Where license keys are checked. Leave as is; if browsers block it,
+    // deploy worker/license-proxy.js on Cloudflare and put its URL here.
+    LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses"
+  }
 };
