@@ -75,6 +75,8 @@
           <option value="title.asc">A to Z</option>
         </select></label>
       </div>
+      <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
+      <div id="advPanel" class="advpanel" hidden></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -86,8 +88,10 @@
       <div class="listhead">
         <h2>My lists</h2>
         <div class="tools">
-          <button class="btn ghost" id="exportBtn">Export</button>
-          <label class="btn ghost" for="importFile">Import</label><input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button class="btn ghost" id="csvBtn">Export to Excel</button>
+          <label class="btn ghost" id="csvLbl" for="csvFile">Import Letterboxd / IMDb</label><input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+          <button class="btn ghost" id="exportBtn" title="Save a backup file of all your lists">Backup</button>
+          <label class="btn ghost" for="importFile" title="Load a Flickhoney backup file">Restore</label><input type="file" id="importFile" accept=".json,application/json" hidden>
         </div>
       </div>
       <div class="chips" id="tabs" role="tablist" aria-label="Lists"></div>
@@ -128,6 +132,7 @@
     <label>Country for "where to watch"
       <select id="sCountry"></select>
     </label>
+    <div id="proSettings" class="prosettings"></div>
     <p class="err" id="setErr" hidden></p>
     <button class="btn" type="submit">Save and load movies</button>
   </form>

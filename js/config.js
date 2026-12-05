@@ -34,8 +34,10 @@ window.FLICKHONEY_CONFIG = {
   PRO: {
     PRICE_MONTHLY: "$1.99",
     PRICE_YEARLY: "$19.90",          // 10 x 1.99 = 2 months free
+    PRICE_LIFETIME: "$39.99",        // one payment, Pro forever (set "" to hide this plan)
     MONTHLY_URL: "",                 // Lemon Squeezy checkout link for the monthly plan
     YEARLY_URL: "",                  // Lemon Squeezy checkout link for the yearly plan
+    LIFETIME_URL: "",                // Lemon Squeezy checkout link for the lifetime (single payment) product
     STORE_ID: "",                    // your Lemon Squeezy store ID (number), stops keys from other stores
     PRODUCT_IDS: [],                 // e.g. [123456] - the Pro product ID
     // Where license keys are checked. Leave as is; if browsers block it,

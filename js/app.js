@@ -40,6 +40,10 @@ const ICON = {
   stats: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4V10H4zm6 0h4V4h-4zm6 0h4v-7h-4z"/></svg>',
   play: '<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
   pause: '<svg class="i" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  cal: '<svg class="i" viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z"/></svg>',
+  user: '<svg class="i" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5z"/></svg>',
+  film: '<svg class="i" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v2h2V5zm12 0v2h2V5zM5 9v2h2V9zm12 0v2h2V9zM5 13v2h2v-2zm12 0v2h2v-2zM5 17v2h2v-2zm12 0v2h2v-2zM9 5v14h6V5z"/></svg>',
+  gift: '<svg class="i" viewBox="0 0 24 24"><path d="M20 7h-2.2A3 3 0 0 0 12 3.5 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h8V7h2v4h8V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg>',
   star: '<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 17.3l6.2 3.7-1.6-7 5.4-4.7-7.2-.6L12 2 9.2 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>'
 };
 $$("[data-icon]").forEach(e => e.innerHTML = ICON[e.dataset.icon]);
@@ -78,7 +82,10 @@ const MOV = new Map(); // id -> {t,p,y,r} seen on screen, so buttons can save it
 const remember = m => {
   if (!m || !m.id) return;
   const g = m.genres ? m.genres.map(x => x.name) : m.genre_ids ? m.genre_ids.map(gName).filter(Boolean) : m.g;
-  const info = { t: m.title || m.t, p: m.poster_path ?? m.p, y: year(m.release_date) || m.y, r: m.vote_average ?? m.r, g, rt: m.runtime || m.rt };
+  const info = { t: m.title || m.t, p: m.poster_path ?? m.p, y: year(m.release_date) || m.y, r: m.vote_average ?? m.r, g, rt: m.runtime || m.rt,
+    col: m.belongs_to_collection ? { id: m.belongs_to_collection.id, name: m.belongs_to_collection.name } : m.col,
+    c: m.credits ? m.credits.cast.slice(0, 5).map(x => x.name) : m.c,
+    d: m.credits ? [...new Set(m.credits.crew.filter(x => x.job === "Director").map(x => x.name))] : m.d };
   const old = MOV.get(String(m.id)) || {};
   for (const k in info) if (info[k] === undefined || (Array.isArray(info[k]) && !info[k].length && old[k])) delete info[k];
   MOV.set(String(m.id), Object.assign(old, info));
@@ -89,7 +96,8 @@ function setState(id, patch) {
   id = String(id);
   const info = MOV.get(id) || {};
   const cur = Object.assign({ id }, db.movies[id] || {}, info, patch, { at: Date.now() });
-  if (!cur.v && !cur.w && !inLists(id)) delete db.movies[id]; else db.movies[id] = cur;
+  if (cur.my && !Object.values(cur.my).some(v => v !== undefined && v !== "" && v !== 0)) delete cur.my;
+  if (!cur.v && !cur.w && !cur.my && !inLists(id)) delete db.movies[id]; else db.movies[id] = cur;
   store.set(DBKEY, db);
   syncButtons(id); counts();
   if (!$("#home").hidden) renderList();
@@ -163,15 +171,33 @@ async function loadHero() {
 }
 
 /* ---------- discover ---------- */
+let spinSrc = "pop";
 async function spin() {
-  const box = $("#spin");
+  const box = $("#spin"), src = isPro() ? spinSrc : "pop";
+  const sel = `<label class="spinsrc">Pick from <select id="spinSrc"><option value="pop" ${src === "pop" ? "selected" : ""}>Popular movies</option><option value="to" ${src === "to" ? "selected" : ""}>My To-watch list${isPro() ? "" : " (Pro)"}</option><option value="svc" ${src === "svc" ? "selected" : ""}>On my services${isPro() ? "" : " (Pro)"}</option></select></label>`;
   try {
-    const d = await tmdb("/discover/movie", { sort_by: "popularity.desc", "vote_count.gte": 1500, include_adult: false, page: 1 + rnd(25) });
-    const m = d.results[rnd(d.results.length)];
+    let m;
+    if (src === "to") {
+      const pool = Object.values(db.movies).filter(x => x.w === "to");
+      if (!pool.length) throw { msg: "Your To-watch list is empty. Add movies with the bookmark button first." };
+      const r = pool[rnd(pool.length)];
+      m = { id: +r.id, title: r.t, poster_path: r.p, release_date: r.y ? r.y + "-01-01" : "", vote_average: r.r || 0 };
+    } else {
+      const p = { sort_by: "popularity.desc", "vote_count.gte": src === "svc" ? 300 : 1500, include_adult: false, page: 1 + rnd(src === "svc" ? 5 : 25) };
+      if (src === "svc") {
+        if (!myServices().length) throw { msg: "Choose your streaming services in ⚙ Settings first." };
+        Object.assign(p, { with_watch_providers: myServices().join("|"), watch_region: cfg.COUNTRY, with_watch_monetization_types: "flatrate|free|ads" });
+      }
+      let d = await tmdb("/discover/movie", p);
+      if (!d.results.length && p.page > 1) { p.page = 1; d = await tmdb("/discover/movie", p); }
+      if (!d.results.length) throw { msg: "No movies found on your services." };
+      m = d.results[rnd(d.results.length)];
+    }
     remember(m);
-    box.innerHTML = `<a class="card" href="#movie/${m.id}" data-mid="${m.id}"><div class="poster">${m.poster_path ? `<img src="${esc(IMG(m.poster_path))}" alt="">` : `<div class="noimg">${esc(m.title)}</div>`}</div></a><div><p class="small" style="margin:0">Tonight's pick</p><h3>${esc(m.title)}</h3><span class="mut">${year(m.release_date)} · ★ ${m.vote_average.toFixed(1)}</span><div class="acts"><button class="btn" id="spinAgain">Spin again</button><a class="btn ghost" href="#movie/${m.id}">Open page</a><button class="btn ghost" data-act="to" data-id="${m.id}" aria-pressed="${pressed(String(m.id), "to")}">${ICON.to}To watch</button></div></div>`;
-    $("#spinAgain").onclick = spin;
-  } catch (e) { box.innerHTML = `<div class="spin-empty">${errBox(e)}</div>`; }
+    box.innerHTML = `<a class="card" href="#movie/${m.id}" data-mid="${m.id}"><div class="poster">${m.poster_path ? `<img src="${esc(IMG(m.poster_path))}" alt="">` : `<div class="noimg">${esc(m.title)}</div>`}</div></a><div><p class="small" style="margin:0">Tonight's pick</p><h3>${esc(m.title)}</h3><span class="mut">${year(m.release_date)}${m.vote_average ? ` · ★ ${m.vote_average.toFixed(1)}` : ""}</span><div class="acts"><button class="btn" id="spinAgain">Spin again</button><a class="btn ghost" href="#movie/${m.id}">Open page</a><button class="btn ghost" data-act="to" data-id="${m.id}" aria-pressed="${pressed(String(m.id), "to")}">${ICON.to}To watch</button></div>${sel}</div>`;
+  } catch (e) { box.innerHTML = `<div class="spin-empty">${e && e.msg ? `<p class="mut">${esc(e.msg)}</p>` : errBox(e)}${sel}<div class="acts"><button class="btn" id="spinAgain">Spin again</button></div></div>`; }
+  const sl = $("#spinSrc"); if (sl) sl.onchange = () => { if (sl.value !== "pop" && !isPro()) { sl.value = "pop"; return openPro("Smart spin is part of Flickhoney Pro."); } spinSrc = sl.value; spin(); };
+  const ag = $("#spinAgain"); if (ag) ag.onclick = spin;
 }
 const MOODS = [
   { n: "Feel-good", g: "35|10751" }, { n: "Edge of your seat", g: "53|28" }, { n: "Mind-bending", g: "878|9648" },
@@ -183,7 +209,8 @@ async function loadMood() {
   const row = $("#moodRow"); row.innerHTML = skeletons(6);
   try {
     const d = await tmdb("/discover/movie", { with_genres: MOODS[mood].g, sort_by: "vote_average.desc", "vote_count.gte": 1000, include_adult: false, page: 1 + rnd(3) });
-    row.innerHTML = d.results.sort(() => Math.random() - .5).slice(0, 12).map(card).join("");
+    row.innerHTML = d.results.sort(() => Math.random() - .5).slice(0, 12).map(m => card(m)).join("");
+    markServiceBadges(row);
   } catch (e) { row.innerHTML = errBox(e); }
 }
 $("#moods").onclick = e => { const b = e.target.closest("[data-mood]"); if (b) { mood = +b.dataset.mood; loadMood(); } };
@@ -222,7 +249,7 @@ async function browse(reset) {
     let d, list;
     if (f.q) {
       d = await tmdb("/search/movie", { query: f.q, page: bPage, include_adult: false, primary_release_year: f.y });
-      list = d.results.filter(m => (!f.g || m.genre_ids.includes(+f.g)) && (!f.d || f.y || (+year(m.release_date) >= +f.d && +year(m.release_date) <= +f.d + 9)) && (!f.r || m.vote_average >= +f.r));
+      list = advClient(d.results.filter(m => (!f.g || m.genre_ids.includes(+f.g)) && (!f.d || f.y || (+year(m.release_date) >= +f.d && +year(m.release_date) <= +f.d + 9)) && (!f.r || m.vote_average >= +f.r)), true);
       $("#browseTitle").textContent = "Search results";
       $("#count").innerHTML = `<span>${fmtNum(d.total_results)}</span> results for “${esc(f.q)}”${list.length < d.results.length ? " (filters applied)" : ""}`;
     } else {
@@ -235,8 +262,9 @@ async function browse(reset) {
       if (f.s === "primary_release_date.desc") { minVotes = Math.max(minVotes, 10); if (!p["primary_release_date.lte"] || p["primary_release_date.lte"] > todayStr()) p["primary_release_date.lte"] = todayStr(); }
       if (f.s === "title.asc") minVotes = Math.max(minVotes, 50);
       if (minVotes) p["vote_count.gte"] = minVotes;
+      applyAdv(p, f);
       d = await tmdb("/discover/movie", p);
-      list = d.results;
+      list = advClient(d.results, false);
       const gn = f.g ? gName(+f.g) + " " : "", when = f.y || (f.d ? f.d + "s" : "");
       $("#browseTitle").textContent = `${gn}${gn ? "movies" : "All movies"}${when ? " · " + when : ""}`;
       $("#count").innerHTML = `<span>${fmtNum(d.total_results)}</span> movies found`;
@@ -245,7 +273,7 @@ async function browse(reset) {
     if (reset) grid.innerHTML = html || `<div class="empty">No movies match. Try other filters.</div>`;
     else grid.insertAdjacentHTML("beforeend", html);
     more.hidden = bPage >= Math.min(d.total_pages, 500);
-    fillAds();
+    fillAds(); markServiceBadges(grid);
   } catch (e) { if (reset) grid.innerHTML = errBox(e); }
   bBusy = false;
 }
@@ -255,42 +283,61 @@ $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => browse(true), 
 $("#searchForm").onsubmit = e => { e.preventDefault(); clearTimeout(qT); go("browse"); browse(true); };
 
 /* ---------- my lists ---------- */
-let tab = "to";
+let tab = "to", onlySvc = false;
 const BASE_TABS = [["to", "To watch"], ["seen", "Watched"], ["up", "Liked"], ["down", "Disliked"]];
+const SPECIAL = { diary: ["Diary", "cal", () => diaryHTML()], people: ["Following", "user", () => peopleHTML()], cols: ["Franchises", "film", () => colsHTML()], stats: ["My stats", "stats", () => statsHTML()], wrapped: ["Wrapped", "gift", () => wrappedHTML()] };
 function renderTabs() {
   const all = Object.values(db.movies);
   const n = { to: all.filter(m => m.w === "to").length, seen: all.filter(m => m.w === "seen").length, up: all.filter(m => m.v === 1).length, down: all.filter(m => m.v === -1).length };
   const lock = isPro() ? "" : `<span class="protag">${ICON.lock}PRO</span>`;
   $("#tabs").innerHTML = BASE_TABS.map(([k, l]) => `<button class="chip" data-tab="${k}" aria-pressed="${tab === k}">${ICON[k]}${l} <b>${n[k]}</b></button>`).join("")
     + Object.entries(db.lists).sort((x, y) => x[1].at - y[1].at).map(([k, l]) => `<button class="chip" data-tab="L:${k}" aria-pressed="${tab === "L:" + k}">${ICON.list}${esc(l.name)} <b>${l.ids.length}</b></button>`).join("")
-    + `<button class="chip ghostchip" data-newlist>+ New list ${lock}</button><button class="chip" data-tab="stats" aria-pressed="${tab === "stats"}">${ICON.stats}My stats ${lock}</button>`;
+    + `<button class="chip ghostchip" data-newlist>+ New list ${lock}</button>`
+    + `<span class="tabsep"></span>` + Object.entries(SPECIAL).map(([k, [l, ic]]) => `<button class="chip" data-tab="${k}" aria-pressed="${tab === k}">${ICON[ic]}${l} ${lock}</button>`).join("");
 }
 $("#tabs").onclick = e => {
   if (e.target.closest("[data-newlist]")) { if (!isPro()) return openPro("Custom lists are part of Flickhoney Pro."); return openListModal(null); }
   const b = e.target.closest("[data-tab]"); if (!b) return;
-  if (b.dataset.tab === "stats" && !isPro()) return openPro("Your movie stats are part of Flickhoney Pro.");
-  tab = b.dataset.tab; renderList();
+  if (SPECIAL[b.dataset.tab] && !isPro()) return openPro(`${SPECIAL[b.dataset.tab][0]} is part of Flickhoney Pro.`);
+  tab = b.dataset.tab; onlySvc = false; renderList();
 };
 function renderList() {
   if (tab.startsWith("L:") && !db.lists[tab.slice(2)]) tab = "to";
-  if ((tab === "stats" || tab.startsWith("L:")) && !isPro()) tab = "to";
+  if ((SPECIAL[tab] || tab.startsWith("L:")) && !isPro()) tab = "to";
   renderTabs(); counts();
   const grid = $("#listGrid"), sb = $("#statsBox"), tools = $("#listTools");
-  tools.innerHTML = ""; sb.hidden = tab !== "stats"; grid.hidden = tab === "stats";
-  if (tab === "stats") { sb.innerHTML = statsHTML(); return; }
-  let all, empty, rm = null;
+  tools.innerHTML = ""; sb.hidden = !SPECIAL[tab]; grid.hidden = !!SPECIAL[tab];
+  if (SPECIAL[tab]) { sb.innerHTML = SPECIAL[tab][2](); if (tab === "wrapped") wireWrapped(); return; }
+  const lock = isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`;
+  let all, empty, rm = null, name;
   if (tab.startsWith("L:")) {
-    const L = db.lists[tab.slice(2)]; rm = tab.slice(2);
+    const L = db.lists[tab.slice(2)]; rm = tab.slice(2); name = L.name;
     all = L.ids.map(id => db.movies[id]).filter(Boolean);
     empty = "This list is empty. Open any movie and press “Add to list”.";
-    tools.innerHTML = `<div class="ltools"><span class="mut">${all.length} ${all.length === 1 ? "movie" : "movies"}</span><button class="btn ghost" id="renameList">Rename</button><button class="btn ghost danger" id="delList">Delete list</button></div>`;
+    tools.innerHTML = `<div class="ltools"><span class="mut">${all.length} ${all.length === 1 ? "movie" : "movies"}</span><button class="btn ghost" id="shareList">${ICON.share}Share list</button><button class="btn ghost" id="renameList">Rename</button><button class="btn ghost danger" id="delList">Delete list</button></div>`;
     $("#renameList").onclick = () => openListModal(null, rm);
     $("#delList").onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { const ids = L.ids; delete db.lists[rm]; ids.forEach(id => setState(id, {})); store.set(DBKEY, db); tab = "to"; renderList(); toast("List deleted"); } else { b.dataset.sure = 1; b.textContent = "Click again to delete"; } };
   } else {
+    name = BASE_TABS.find(t => t[0] === tab)[1];
     all = Object.values(db.movies).filter(m => tab === "up" ? m.v === 1 : tab === "down" ? m.v === -1 : m.w === tab).sort((a, b) => b.at - a.at);
     empty = { to: "Nothing to watch yet. Press the bookmark on any poster to add it here.", seen: "No watched movies yet. Press the eye on a poster to mark it.", up: "No liked movies yet.", down: "No disliked movies yet." }[tab];
+    tools.innerHTML = all.length ? `<div class="ltools"><span class="mut">${all.length} ${all.length === 1 ? "movie" : "movies"}</span>${tab === "to" ? `<button class="chip" id="onlySvc" aria-pressed="${onlySvc}">Only on my services${lock}</button>` : ""}<button class="btn ghost" id="shareList">${ICON.share}Share list${lock}</button></div>` : "";
+    const os = $("#onlySvc");
+    if (os) os.onclick = () => { if (!isPro()) return openPro("Your streaming services are part of Flickhoney Pro."); if (!myServices().length) { toast("Choose your services in ⚙ Settings first"); return; } onlySvc = !onlySvc; renderList(); };
   }
+  const sh = $("#shareList"); if (sh) sh.onclick = () => shareListLink(name, all.map(m => m.id));
   grid.innerHTML = all.length ? all.map(m => card(m, rm)).join("") : `<div class="empty">${empty}</div>`;
+  markServiceBadges(grid);
+  if (onlySvc && tab === "to" && all.length) {
+    grid.classList.add("checking");
+    Promise.all(all.map(m => enqueue(() => availability(m.id)).then(av => [m.id, av.length]).catch(() => [m.id, 0]))).then(res => {
+      if (tab !== "to" || !onlySvc) return;
+      const ok = new Set(res.filter(r => r[1]).map(r => String(r[0])));
+      $$(".card[data-mid]", grid).forEach(c => c.hidden = !ok.has(c.dataset.mid));
+      grid.classList.remove("checking");
+      if (!ok.size) grid.insertAdjacentHTML("beforeend", `<div class="empty">None of your To-watch movies are on your services right now.</div>`);
+    });
+  }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rm]"); if (!b) return;
@@ -353,6 +400,9 @@ function statsHTML() {
     <p class="small">Runtimes and genres are saved when you open a movie's page.</p>
   </div>`;
 }
+$("#csvBtn").onclick = () => exportCSV();
+$("#csvLbl").onclick = e => { if (!isPro()) { e.preventDefault(); openPro("Importing from Letterboxd and IMDb is part of Flickhoney Pro."); } };
+$("#csvFile").onchange = e => { const f = e.target.files[0]; if (f) importCSV(f); e.target.value = ""; };
 $("#exportBtn").onclick = () => {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `flickhoney-lists-${todayStr()}.json`; a.click();
@@ -413,10 +463,14 @@ async function showMovie(id) {
     </div>
   </section>
 
+  <section class="sec" id="myDiary"></section>
+
   <section class="sec"><h2>Ratings</h2><div class="scores" id="scores">${scoreCards(m, null, imdbId)}</div>
   ${cfg.OMDB_KEY ? "" : `<p class="small">Add a free OMDb key in Settings (⚙) to show IMDb, Rotten Tomatoes and Metacritic scores here.</p>`}</section>
 
   ${details(m)}
+
+  <section class="sec" id="colSec" hidden></section>
 
   <section class="sec two">
     <div><h2>Trailer</h2>${trailer ? `<div class="trailer" id="trailer"><button class="play" data-yt="${esc(trailer.key)}" aria-label="Play trailer"><img src="https://i.ytimg.com/vi/${esc(trailer.key)}/hqdefault.jpg" alt=""><span>▶</span></button></div>
@@ -437,7 +491,7 @@ async function showMovie(id) {
 
   <section class="sec"><h2>Reviews</h2>${reviews(m)}</section>
 
-  ${recs.length ? `<section class="sec"><h2>More like this</h2><div class="row">${recs.map(card).join("")}</div></section>` : ""}
+  ${recs.length ? `<section class="sec"><h2>More like this</h2><div class="row">${recs.map(x => card(x)).join("")}</div></section>` : ""}
   <div class="pad"></div>`;
 
   renderProviders(m);
@@ -455,7 +509,7 @@ async function showMovie(id) {
     tr.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${k}?autoplay=1&rel=0&origin=${encodeURIComponent(location.origin)}" title="Trailer" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   };
   $$(".shot", pg).forEach(b => b.onclick = () => openLightbox(shots, +b.dataset.shot));
-  loadSoundtrack(m);
+  loadSoundtrack(m); renderDiaryBox(m); loadCollection(m);
   if (imdbId && cfg.OMDB_KEY) omdb(imdbId).then(o => { if (curMovie === m && o && o.Response !== "False") $("#scores").innerHTML = scoreCards(m, o, imdbId); });
 }
 
@@ -617,7 +671,8 @@ async function showPerson(id) {
       <div><h2>${esc(p.name)}</h2><div class="facts">${p.known_for_department ? `<span>${esc(p.known_for_department)}</span>` : ""}${p.birthday ? `<span>Born ${esc(p.birthday)}${p.deathday ? "" : ` (age ${age})`}${p.place_of_birth ? " in " + esc(p.place_of_birth) : ""}</span>` : ""}${p.deathday ? `<span>Died ${esc(p.deathday)} (age ${age})</span>` : ""}</div>
       <p class="biotext">${esc(p.biography || "No biography on TMDB yet.")}</p>
       <a class="small" style="color:var(--y)" href="https://www.themoviedb.org/person/${p.id}" target="_blank" rel="noopener">Full profile on TMDB</a></div></div>
-      ${known.length ? `<div class="known"><h3>Known for</h3><div class="row">${known.map(card).join("")}</div></div>` : ""}`;
+      ${personExtras(p)}
+      ${known.length ? `<div class="known"><h3>Known for</h3><div class="row">${known.map(x => card(x)).join("")}</div></div>` : ""}`;
   } catch (e) { box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button>${errBox(e)}`; }
   $(".x", box).focus();
 }
@@ -661,7 +716,7 @@ function fillAd(el) {
 function fillAds(all) { $$(all ? "[data-ad]" : "[data-ad]:not([data-filled])").forEach(fillAd); }
 
 /* ---------- Flickhoney Pro (Lemon Squeezy license keys) ---------- */
-const PRO = Object.assign({ PRICE_MONTHLY: "$1.99", PRICE_YEARLY: "$19.90", MONTHLY_URL: "", YEARLY_URL: "", STORE_ID: "", PRODUCT_IDS: [], LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses" }, cfg.PRO || {});
+const PRO = Object.assign({ PRICE_MONTHLY: "$1.99", PRICE_YEARLY: "$19.90", PRICE_LIFETIME: "$39.99", MONTHLY_URL: "", YEARLY_URL: "", LIFETIME_URL: "", STORE_ID: "", PRODUCT_IDS: [], LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses" }, cfg.PRO || {});
 let lic = store.get(LKEY, null);
 function isPro() { return !!(lic && lic.ok); }
 async function licCall(action, params) {
@@ -695,26 +750,35 @@ function applyPro() {
   const p = isPro();
   document.body.classList.toggle("is-pro", p);
   const nb = $("#navPro"); nb.innerHTML = p ? `${ICON.check}PRO` : "Go Pro"; nb.classList.toggle("on", p);
-  fillAds(true);
+  fillAds(true); applyPrefs();
+  if ($("#moreFilters")) renderAdv();
   if (!$("#home").hidden) renderList();
   const al = $("#addList"); if (al) al.innerHTML = `${ICON.list}Add to list${p ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}`;
 }
 const FEATURES = [
   ["No ads, anywhere", "A clean Flickhoney on every page."],
-  ["Your own lists", "Make as many lists as you like: “Christmas movies”, “Date night”, anything."],
-  ["Your movie stats", "Hours watched, favourite genres and decades."],
+  ["My streaming services", "See what's on your Netflix, Prime, Disney+ and more, and filter by it."],
+  ["Diary and your own ratings", "Rate 1 to 10, log watch dates, rewatches and private notes."],
+  ["Advanced filters", "Combine or hide genres, pick length and language, hide what you've seen."],
+  ["Smart spin", "A random pick from your To-watch list or your services."],
+  ["Follow actors and directors", "See how many of their films you've seen and what's coming next."],
+  ["Franchise tracker", "How far you are in a series, and what to watch next."],
+  ["Your own lists, shareable", "Make lists and send them to friends with a link."],
+  ["Stats and Flickhoney Wrapped", "Your year in movies, as an image to share."],
+  ["Import and export", "Bring your history from Letterboxd or IMDb. Export to Excel."],
+  ["Themes", "Colour themes, pure black mode and a compact poster grid."],
   ["Support an indie developer", "Every subscription keeps Flickhoney growing."]
 ];
 function renderProModal(reason) {
   const box = $("#proBox"), p = isPro();
-  const plan = (name, price, per, url, note, best) => `<div class="plan${best ? " best" : ""}">${best ? `<span class="ribbon">2 months free</span>` : ""}<h3>${name}</h3><div class="price">${esc(price)}<small>/${per}</small></div><p class="mut">${note}</p>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Choose ${name.toLowerCase()}</a>` : `<button class="btn" disabled>Available soon</button>`}</div>`;
+  const plan = (name, price, per, url, note, best) => `<div class="plan${best ? " best" : ""}${per === "once" ? " life" : ""}">${best ? `<span class="ribbon">2 months free</span>` : ""}${per === "once" ? `<span class="ribbon dark">Best value</span>` : ""}<h3>${name}</h3><div class="price">${esc(price)}<small>/${per}</small></div><p class="mut">${note}</p>${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Choose ${name.toLowerCase()}</a>` : `<button class="btn" disabled>Available soon</button>`}</div>`;
   const perMonth = (parseFloat(String(PRO.PRICE_YEARLY).replace(/[^\d.]/g, "")) / 12).toFixed(2);
   box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button>
     <div class="prohead"><svg class="mark big" aria-hidden="true"><use href="#reel"/></svg><div><h2 id="proTitle">Flickhoney <b>Pro</b></h2>${reason ? `<p class="mut">${esc(reason)}</p>` : `<p class="mut">More honey, no ads.</p>`}</div></div>
     ${p ? `<div class="prook">${ICON.check}<div><b>You're Pro. Thank you!</b><span>${esc(lic.plan || "Flickhoney Pro")}${lic.email ? " · " + esc(lic.email) : ""} · key ending ${esc(lic.key.slice(-4))}</span></div></div>` : ""}
     <ul class="feats">${FEATURES.map(([t, d]) => `<li>${ICON.check}<div><b>${t}</b><span>${d}</span></div></li>`).join("")}<li class="soon"><span class="soontag">Coming later</span><div><b>Sync across devices and streaming alerts</b><span>Get told when a movie on your To-watch list arrives on a streaming service in your country.</span></div></li></ul>
     ${p ? `<div class="proacts"><button class="btn ghost" id="proCheck">Check subscription</button><button class="btn ghost danger" id="proRemove">Remove Pro from this browser</button></div>` : `
-    <div class="plans">${plan("Monthly", PRO.PRICE_MONTHLY, "month", PRO.MONTHLY_URL, "Cancel any time.", false)}${plan("Yearly", PRO.PRICE_YEARLY, "year", PRO.YEARLY_URL, `About $${perMonth} a month.`, true)}</div>
+    <div class="plans">${plan("Monthly", PRO.PRICE_MONTHLY, "month", PRO.MONTHLY_URL, "Cancel any time.", false)}${plan("Yearly", PRO.PRICE_YEARLY, "year", PRO.YEARLY_URL, `About $${perMonth} a month.`, true)}${PRO.PRICE_LIFETIME ? plan("Lifetime", PRO.PRICE_LIFETIME, "once", PRO.LIFETIME_URL, "Pay once, Pro forever.", false) : ""}</div>
     <form class="keyform" id="keyForm"><label for="proKey">Already bought Pro? Paste the license key from your receipt email:</label><div class="lmform"><input id="proKey" required placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off" spellcheck="false"><button class="btn" id="keyBtn">Activate</button></div><p class="err" id="keyErr" hidden></p></form>
     <p class="small">Payments are handled securely by Lemon Squeezy, who also take care of VAT. Prices in USD.</p>`}`;
   const kf = $("#keyForm");
@@ -730,6 +794,446 @@ function renderProModal(reason) {
 function openPro(reason) { renderProModal(typeof reason === "string" ? reason : ""); $("#proModal").hidden = false; }
 document.addEventListener("click", e => { if (e.target.closest("[data-open-pro]")) { e.preventDefault(); openPro(); } });
 
+/* ==========================================================
+   Pro features: prefs/themes, services, filters, diary, follow,
+   franchises, wrapped, shareable lists, import/export
+   ========================================================== */
+const saveDb = () => store.set(DBKEY, db);
+if (!db.prefs) db.prefs = { services: [], theme: "honey", oled: false, compact: false };
+if (!db.prefs.services) db.prefs.services = [];
+if (!db.people) db.people = {};
+
+/* small request queue so we don't flood TMDB */
+const queue = []; let qActive = 0;
+function enqueue(fn) { return new Promise((res, rej) => { queue.push([fn, res, rej]); pump(); }); }
+function pump() { while (qActive < 6 && queue.length) { const [fn, res, rej] = queue.shift(); qActive++; fn().then(res, rej).finally(() => { qActive--; pump(); }); } }
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+
+/* ---------- themes ---------- */
+const THEMES = { honey: ["#ffd60a", "#ffb703", "#3a3205"], orange: ["#ff9f1c", "#f08400", "#3b2505"], mint: ["#3ddc97", "#2bb47c", "#0f3326"], cyan: ["#33c3ff", "#1ea2dd", "#0b2c3b"], rose: ["#ff6b9a", "#e84f80", "#3b1222"] };
+function applyPrefs() {
+  const p = isPro() ? db.prefs : { theme: "honey", oled: false, compact: false };
+  const t = THEMES[p.theme] || THEMES.honey, r = document.documentElement.style;
+  r.setProperty("--y", t[0]); r.setProperty("--y2", t[1]); r.setProperty("--ydim", t[2]);
+  document.body.classList.toggle("oled", !!p.oled);
+  document.body.classList.toggle("compact", !!p.compact);
+}
+
+/* ---------- my streaming services ---------- */
+let PROVIDERS = null;
+async function loadProviders() {
+  if (PROVIDERS && PROVIDERS.c === cfg.COUNTRY) return PROVIDERS.list;
+  const d = await tmdb("/watch/providers/movie", { watch_region: cfg.COUNTRY });
+  const pri = p => p.display_priorities?.[cfg.COUNTRY] ?? p.display_priority ?? 99;
+  const list = (d.results || []).sort((a, b) => pri(a) - pri(b)).slice(0, 40);
+  PROVIDERS = { c: cfg.COUNTRY, list };
+  return list;
+}
+const myServices = () => isPro() ? (db.prefs.services || []) : [];
+async function availability(id) {
+  const d = await tmdb(`/movie/${id}/watch/providers`);
+  const r = d.results?.[cfg.COUNTRY]; if (!r) return [];
+  const svc = myServices(), out = [];
+  for (const k of ["flatrate", "free", "ads"]) for (const p of r[k] || []) if (svc.includes(p.provider_id) && !out.some(x => x.provider_id === p.provider_id)) out.push(p);
+  return out;
+}
+function markServiceBadges(container) {
+  if (!container || !myServices().length) return;
+  $$(".card[data-mid]", container).slice(0, 80).forEach(c => {
+    if (c.dataset.svcChecked) return; c.dataset.svcChecked = "1";
+    enqueue(() => availability(c.dataset.mid)).then(av => {
+      if (!av.length || c.querySelector(".svc")) return;
+      c.dataset.svc = "1";
+      c.querySelector(".poster").insertAdjacentHTML("beforeend", `<span class="svc" title="On ${esc(av.map(p => p.provider_name).join(", "))}">${av.slice(0, 3).map(p => `<img src="${esc(IMG(p.logo_path, "w92"))}" alt="${esc(p.provider_name)}">`).join("")}</span>`);
+    }).catch(() => {});
+  });
+}
+
+/* ---------- advanced filters ---------- */
+const adv = { inc: [], exc: [], rt: "", lang: "", svc: false, hideSeen: false, hideDown: false };
+const LANGS = [["", "Any language"], ["en", "English"], ["el", "Greek"], ["fr", "French"], ["es", "Spanish"], ["it", "Italian"], ["de", "German"], ["ja", "Japanese"], ["ko", "Korean"], ["zh", "Chinese"], ["hi", "Hindi"], ["ru", "Russian"], ["tr", "Turkish"], ["sv", "Swedish"], ["da", "Danish"], ["no", "Norwegian"], ["pt", "Portuguese"], ["bg", "Bulgarian"]];
+const RUNTIMES = [["", "Any length"], ["0-90", "Under 90 min"], ["90-120", "90 to 120 min"], ["120-150", "2 to 2.5 hours"], ["150-999", "Over 2.5 hours"]];
+const advCount = () => adv.inc.length + adv.exc.length + (adv.rt ? 1 : 0) + (adv.lang ? 1 : 0) + (adv.svc ? 1 : 0) + (adv.hideSeen ? 1 : 0) + (adv.hideDown ? 1 : 0);
+function renderAdv() {
+  const n = advCount();
+  $("#moreFilters").innerHTML = `More filters${n && isPro() ? ` <b>${n}</b>` : ""}${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}`;
+  const pnl = $("#advPanel"); if (pnl.hidden) return;
+  const chips = (arr, key) => GENRES.map(g => `<button type="button" class="chip sm" data-adv="${key}" data-g="${g.id}" aria-pressed="${arr.includes(g.id)}">${esc(g.name)}</button>`).join("");
+  pnl.innerHTML = `<div class="advgrid">
+    <div><h3>Must have all of these genres</h3><div class="chips">${chips(adv.inc, "inc")}</div></div>
+    <div><h3>Hide these genres</h3><div class="chips">${chips(adv.exc, "exc")}</div></div></div>
+    <div class="advrow">
+      <label>Length<select id="aRt">${RUNTIMES.map(([v, l]) => `<option value="${v}" ${adv.rt === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Original language<select id="aLang">${LANGS.map(([v, l]) => `<option value="${v}" ${adv.lang === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="tog"><input type="checkbox" id="aSvc" ${adv.svc ? "checked" : ""}> Only on my services${myServices().length ? "" : " (choose them in ⚙ Settings)"}</label>
+      <label class="tog"><input type="checkbox" id="aSeen" ${adv.hideSeen ? "checked" : ""}> Hide movies I've watched</label>
+      <label class="tog"><input type="checkbox" id="aDown" ${adv.hideDown ? "checked" : ""}> Hide movies I disliked</label>
+      <button type="button" class="btn ghost" id="aReset">Reset</button>
+    </div>`;
+}
+$("#moreFilters").onclick = () => {
+  if (!isPro()) return openPro("Advanced filters are part of Flickhoney Pro.");
+  const p = $("#advPanel"); p.hidden = !p.hidden; $("#moreFilters").setAttribute("aria-pressed", !p.hidden); renderAdv();
+};
+$("#advPanel").onclick = e => {
+  const b = e.target.closest("[data-adv]");
+  if (b) {
+    const g = +b.dataset.g, key = b.dataset.adv, other = key === "inc" ? "exc" : "inc";
+    adv[key] = adv[key].includes(g) ? adv[key].filter(x => x !== g) : [...adv[key], g];
+    adv[other] = adv[other].filter(x => x !== g);
+    renderAdv(); browse(true); return;
+  }
+  if (e.target.id === "aReset") { Object.assign(adv, { inc: [], exc: [], rt: "", lang: "", svc: false, hideSeen: false, hideDown: false }); renderAdv(); browse(true); }
+};
+$("#advPanel").onchange = e => {
+  const t = e.target;
+  if (t.id === "aRt") adv.rt = t.value; if (t.id === "aLang") adv.lang = t.value;
+  if (t.id === "aSvc") adv.svc = t.checked; if (t.id === "aSeen") adv.hideSeen = t.checked; if (t.id === "aDown") adv.hideDown = t.checked;
+  renderAdv(); browse(true);
+};
+function applyAdv(p, f) {
+  if (!isPro()) return;
+  const inc = [...new Set([f.g, ...adv.inc].filter(Boolean).map(String))];
+  if (inc.length) p.with_genres = inc.join(",");
+  if (adv.exc.length) p.without_genres = adv.exc.join(",");
+  if (adv.rt) { const [a, b] = adv.rt.split("-").map(Number); if (a) p["with_runtime.gte"] = a; if (b < 999) p["with_runtime.lte"] = b; }
+  if (adv.lang) p.with_original_language = adv.lang;
+  if (adv.svc && myServices().length) { p.with_watch_providers = myServices().join("|"); p.watch_region = cfg.COUNTRY; p.with_watch_monetization_types = "flatrate|free|ads"; }
+}
+function advClient(list, searchMode) {
+  if (!isPro()) return list;
+  return list.filter(m => {
+    const s = st(String(m.id));
+    if (adv.hideSeen && s.w === "seen") return false;
+    if (adv.hideDown && s.v === -1) return false;
+    if (searchMode) {
+      const g = m.genre_ids || [];
+      if (adv.inc.some(x => !g.includes(x)) || adv.exc.some(x => g.includes(x))) return false;
+      if (adv.lang && m.original_language !== adv.lang) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- diary & my rating (movie page) ---------- */
+function renderDiaryBox(m) {
+  const box = $("#myDiary"); if (!box) return;
+  if (!isPro()) { box.innerHTML = `<div class="diary locked"><div><b>Your diary</b><span class="mut">Rate it 1 to 10, log the day you watched it and keep private notes.</span></div><button class="btn ghost" data-open-pro>${ICON.lock} Unlock with Pro</button></div>`; return; }
+  const id = String(m.id), my = st(id).my || {};
+  box.innerHTML = `<div class="diary"><div class="dhead"><h3>Your diary</h3><span class="mut">${my.rating ? `You rated it <b>${my.rating}/10</b>` : "Not rated yet"}</span></div>
+    <div class="stars" role="group" aria-label="Your rating">${Array.from({ length: 10 }, (_, i) => `<button class="st${my.rating > i ? " on" : ""}" data-rate="${i + 1}" aria-label="${i + 1} out of 10" title="${i + 1}/10">${ICON.star}</button>`).join("")}${my.rating ? `<button class="linkbtn clr" data-rate="0">Clear</button>` : ""}</div>
+    <div class="drow"><label>Watched on <input type="date" id="dDate" value="${esc(my.date || "")}" max="${todayStr()}"></label><button class="btn ghost sm" id="dToday">Today</button>
+      <div class="rew"><span>Rewatched</span><button class="btn ghost sm" data-rew="-1" aria-label="One less">−</button><b>${my.rewatch || 0}</b><button class="btn ghost sm" data-rew="1" aria-label="One more">+</button></div></div>
+    <textarea id="dNotes" rows="3" maxlength="2000" placeholder="Private notes: what you liked, who you watched it with…">${esc(my.notes || "")}</textarea></div>`;
+  const save = (patch, markSeen) => { const extra = { my: Object.assign({}, st(id).my || {}, patch) }; if (markSeen && st(id).w !== "seen") extra.w = "seen"; setState(id, extra); };
+  box.onclick = e => {
+    const r = e.target.closest("[data-rate]");
+    if (r) { const v = +r.dataset.rate; save({ rating: v || undefined, date: (st(id).my || {}).date || (v ? todayStr() : undefined) }, !!v); renderDiaryBox(m); toast(v ? `Rated ${v}/10` : "Rating cleared"); }
+    const w = e.target.closest("[data-rew]");
+    if (w) { save({ rewatch: Math.max(0, ((st(id).my || {}).rewatch || 0) + +w.dataset.rew) }); renderDiaryBox(m); }
+  };
+  $("#dToday").onclick = () => { save({ date: todayStr() }, true); renderDiaryBox(m); toast("Logged as watched today"); };
+  $("#dDate").onchange = e => save({ date: e.target.value || undefined }, !!e.target.value);
+  let nt; $("#dNotes").oninput = e => { clearTimeout(nt); nt = setTimeout(() => save({ notes: e.target.value }), 500); };
+}
+function diaryHTML() {
+  const rows = Object.values(db.movies).filter(m => m.my && (m.my.date || m.my.rating || m.my.notes)).sort((a, b) => (b.my.date || "").localeCompare(a.my.date || "") || b.at - a.at);
+  if (!rows.length) return `<div class="empty">Your diary is empty. Open a movie and rate it, or log the day you watched it.</div>`;
+  let lastM = "";
+  return `<div class="diarylist">${rows.map(m => {
+    const mon = m.my.date ? new Date(m.my.date + "T12:00").toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "No date";
+    const head = mon !== lastM ? `<h3 class="dmon">${mon}</h3>` : ""; lastM = mon;
+    return head + `<a class="dentry" href="#movie/${m.id}"><span class="dday">${m.my.date ? +m.my.date.slice(8) : "–"}</span>${m.p ? `<img src="${esc(IMG(m.p, "w92"))}" alt="" loading="lazy">` : `<span class="dimg"></span>`}<span class="dt"><b>${esc(m.t)}</b> <small>${esc(m.y || "")}</small>${m.my.notes ? `<span class="dn">${esc(m.my.notes.slice(0, 160))}</span>` : ""}</span>${m.my.rewatch ? `<span class="rwb" title="Rewatches">↻ ${m.my.rewatch}</span>` : ""}${m.my.rating ? `<span class="myr">${ICON.star} ${m.my.rating}</span>` : ""}</a>`;
+  }).join("")}</div>`;
+}
+
+/* ---------- follow actors & directors ---------- */
+let curPerson = null;
+function filmography(p) {
+  const dept = p.known_for_department || "Acting", seen = new Set();
+  const src = dept === "Acting" ? (p.movie_credits?.cast || []) : (p.movie_credits?.crew || []).filter(c => c.department === dept);
+  return src.filter(c => !seen.has(c.id) && seen.add(c.id));
+}
+function followBtn(p) {
+  const on = !!db.people[p.id];
+  return `<button class="btn ${on ? "" : "ghost"}" data-follow="${p.id}">${on ? ICON.check + "Following" : "+ Follow"}${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}</button>`;
+}
+function personExtras(p) {
+  curPerson = p;
+  const films = filmography(p), today = todayStr();
+  const released = films.filter(c => c.release_date && c.release_date <= today);
+  const upcoming = films.filter(c => !c.release_date || c.release_date > today).sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999")).slice(0, 6);
+  const nSeen = released.filter(c => st(String(c.id)).w === "seen").length, pct = released.length ? Math.round(nSeen / released.length * 100) : 0;
+  const what = p.known_for_department === "Directing" ? "films they directed" : (!p.known_for_department || p.known_for_department === "Acting") ? "films they acted in" : "of their films";
+  return `<div class="pextra"><span id="followWrap">${followBtn(p)}</span>${isPro() ? `<div class="prog"><div class="ptxt">You've seen <b>${nSeen}</b> of ${released.length} ${what}</div><div class="track"><i style="width:${pct}%"></i></div></div>` : ""}</div>
+    ${isPro() && upcoming.length ? `<div class="upc"><h3>Coming soon</h3>${upcoming.map(c => `<a class="upr" href="#movie/${c.id}"><b>${esc(c.title)}</b><span>${c.release_date ? esc(longDate(c.release_date)) : "Date not announced"}</span></a>`).join("")}</div>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-follow]"); if (!b) return;
+  if (!isPro()) return openPro("Following actors and directors is part of Flickhoney Pro.");
+  const id = b.dataset.follow;
+  if (db.people[id]) { delete db.people[id]; toast("Unfollowed"); }
+  else if (curPerson && String(curPerson.id) === id) { db.people[id] = { name: curPerson.name, img: curPerson.profile_path, dept: curPerson.known_for_department, at: Date.now() }; toast(`Following ${curPerson.name}`); }
+  saveDb();
+  const w = $("#followWrap"); if (w && curPerson) w.innerHTML = followBtn(curPerson);
+  if (!$("#home").hidden) renderList();
+});
+function peopleHTML() {
+  const ps = Object.entries(db.people).sort((a, b) => b[1].at - a[1].at);
+  if (!ps.length) return `<div class="empty">You don't follow anyone yet. Open an actor or director and press Follow.</div>`;
+  setTimeout(fillPeopleProgress, 0);
+  return `<div class="pgrid">${ps.map(([id, p]) => `<button class="pcard" data-person="${id}"><span class="pimg">${p.img ? `<img src="${esc(IMG(p.img, "w185"))}" alt="" loading="lazy">` : `<span class="initial">${esc((p.name || "?")[0])}</span>`}</span><span class="pinfo"><b>${esc(p.name)}</b><small>${esc(p.dept || "")}</small><span class="track"><i data-pp="${id}" style="width:0"></i></span><small data-pt="${id}">Checking…</small></span></button>`).join("")}</div>`;
+}
+function fillPeopleProgress() {
+  for (const id of Object.keys(db.people)) enqueue(() => tmdb(`/person/${id}`, { append_to_response: "movie_credits" })).then(p => {
+    const today = todayStr(), all = filmography(p), films = all.filter(c => c.release_date && c.release_date <= today);
+    const n = films.filter(c => st(String(c.id)).w === "seen").length;
+    const nxt = all.filter(c => c.release_date > today).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
+    const bar = $(`[data-pp="${id}"]`), t = $(`[data-pt="${id}"]`); if (!bar) return;
+    bar.style.width = (films.length ? n / films.length * 100 : 0) + "%";
+    t.textContent = `Seen ${n} of ${films.length}${nxt ? ` · next: ${nxt.title} (${year(nxt.release_date)})` : ""}`;
+  }).catch(() => {});
+}
+
+/* ---------- franchise tracker ---------- */
+async function loadCollection(m) {
+  const sec = $("#colSec"); if (!sec || !m.belongs_to_collection) return;
+  try {
+    const c = await tmdb(`/collection/${m.belongs_to_collection.id}`);
+    if (curMovie !== m) return;
+    const today = todayStr(), parts = (c.parts || []).sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999"));
+    const rel = parts.filter(x => x.release_date && x.release_date <= today), n = rel.filter(x => st(String(x.id)).w === "seen").length;
+    const next = rel.find(x => st(String(x.id)).w !== "seen");
+    sec.hidden = false;
+    sec.innerHTML = `<h2>${esc(c.name)}</h2>${isPro() ? `<div class="colprog"><div class="ptxt">You've watched <b>${n}</b> of ${rel.length}${next ? ` · next up: <a href="#movie/${next.id}">${esc(next.title)}</a>` : n && n === rel.length ? " · all done!" : ""}</div><div class="track"><i style="width:${rel.length ? n / rel.length * 100 : 0}%"></i></div></div>` : `<p class="small"><button class="linkbtn" data-open-pro>Track how far you are in this series with Pro</button></p>`}<div class="row">${parts.map((x, i) => `<div class="part"><span class="pnum">${i + 1}</span>${card(x)}</div>`).join("")}</div>`;
+  } catch {}
+}
+function colsHTML() {
+  const map = new Map(); Object.values(db.movies).forEach(m => { if (m.col && m.col.id) map.set(m.col.id, m.col.name); });
+  if (!map.size) return `<div class="empty">No franchises yet. Open a movie that's part of a series (like Harry Potter or Star Wars) and it appears here.</div>`;
+  setTimeout(() => {
+    for (const [id] of map) enqueue(() => tmdb(`/collection/${id}`)).then(c => {
+      const today = todayStr(), parts = (c.parts || []).filter(x => x.release_date && x.release_date <= today).sort((a, b) => a.release_date.localeCompare(b.release_date));
+      const n = parts.filter(x => st(String(x.id)).w === "seen").length, next = parts.find(x => st(String(x.id)).w !== "seen");
+      const bar = $(`[data-cp="${id}"]`); if (!bar) return;
+      bar.style.width = (parts.length ? n / parts.length * 100 : 0) + "%";
+      $(`[data-ct="${id}"]`).textContent = `${n} of ${parts.length} watched`;
+      $(`[data-cn="${id}"]`).innerHTML = next ? `Next up: <a href="#movie/${next.id}">${esc(next.title)}</a> (${year(next.release_date)})` : n ? "All done!" : "";
+    }).catch(() => {});
+  }, 0);
+  return `<div class="cols">${[...map].map(([id, name]) => `<div class="colrow"><div class="ch"><b>${esc(name)}</b><small data-ct="${id}">Checking…</small></div><div class="track"><i data-cp="${id}" style="width:0"></i></div><div class="cnext" data-cn="${id}"></div></div>`).join("")}</div>`;
+}
+
+/* ---------- Flickhoney Wrapped ---------- */
+const seenYear = m => (m.my?.date || (m.w === "seen" && m.at ? String(new Date(m.at).getFullYear()) : "")).slice(0, 4);
+let wrapYear = String(THIS_YEAR);
+function wrapData(y) {
+  const seen = Object.values(db.movies).filter(m => m.w === "seen" && seenYear(m) === y);
+  const cnt = f => { const c = {}; seen.forEach(m => [].concat(f(m) || []).forEach(k => { if (k) c[k] = (c[k] || 0) + 1; })); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  const top = [...seen].sort((a, b) => ((b.my?.rating || 0) - (a.my?.rating || 0)) || ((b.v || 0) - (a.v || 0)) || ((b.r || 0) - (a.r || 0))).slice(0, 5);
+  return { y, n: seen.length, mins: seen.reduce((a, m) => a + (m.rt || 0), 0), genres: cnt(m => m.g).slice(0, 3), actor: cnt(m => m.c)[0], director: cnt(m => m.d)[0], top, liked: seen.filter(m => m.v === 1).length };
+}
+function wrappedHTML() {
+  const years = [...new Set([String(THIS_YEAR), ...Object.values(db.movies).filter(m => m.w === "seen").map(seenYear).filter(Boolean)])].sort().reverse();
+  const w = wrapData(wrapYear);
+  return `<div class="wraptools"><label>Year <select id="wrapYear">${years.map(y => `<option ${y === wrapYear ? "selected" : ""}>${y}</option>`).join("")}</select></label><button class="btn" id="wrapDl">Download image</button><button class="btn ghost" id="wrapShare">${ICON.share}Share</button></div>
+  <div class="wrapcard"><div class="wtop"><svg class="mark big" aria-hidden="true"><use href="#reel"/></svg><div><div class="wy">${esc(w.y)}</div><div class="wsub">My year in movies</div></div></div>
+    ${w.n ? `<div class="kpis"><div class="kpi"><b>${w.n}</b><span>${w.n === 1 ? "movie" : "movies"} watched</span></div><div class="kpi"><b>${Math.round(w.mins / 60)}<small>h</small></b><span>of movies</span></div><div class="kpi"><b>${w.liked}</b><span>${w.liked === 1 ? "movie" : "movies"} loved</span></div></div>
+    <div class="wfacts">${w.genres.length ? `<p>Top genres: <b>${w.genres.map(g => esc(g[0])).join(", ")}</b></p>` : ""}${w.actor ? `<p>Most watched actor: <b>${esc(w.actor[0])}</b> (${w.actor[1]} films)</p>` : ""}${w.director ? `<p>Most watched director: <b>${esc(w.director[0])}</b> (${w.director[1]} films)</p>` : ""}</div>
+    <h3>My top ${Math.min(5, w.top.length)}</h3><div class="wposters">${w.top.map((m, i) => `<a href="#movie/${m.id}"><span class="wn">${i + 1}</span>${m.p ? `<img src="${esc(IMG(m.p))}" alt="">` : `<span class="noimg">${esc(m.t)}</span>`}<small>${esc(m.t)}</small></a>`).join("")}</div>`
+    : `<p class="mut">No movies marked as watched in ${esc(w.y)} yet. Mark movies as watched (and log the date in your diary) to build your Wrapped.</p>`}
+    <p class="small">Actor and director stats count movies whose page you opened.</p></div>`;
+}
+function wireWrapped() {
+  const ys = $("#wrapYear"); if (!ys) return;
+  ys.onchange = () => { wrapYear = ys.value; renderList(); };
+  $("#wrapDl").onclick = async () => { const b = await wrapBlob(); if (b) download(b, `flickhoney-wrapped-${wrapYear}.png`); };
+  $("#wrapShare").onclick = async () => {
+    const b = await wrapBlob(); if (!b) return;
+    const f = new File([b], `flickhoney-wrapped-${wrapYear}.png`, { type: "image/png" });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: `My ${wrapYear} in movies`, text: "My year in movies on Flickhoney" }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    download(b, f.name); toast("Image downloaded. Share it from your files.");
+  };
+}
+function loadImg(src) { return new Promise(res => { const i = new Image(); i.crossOrigin = "anonymous"; const t = setTimeout(() => res(null), 5000); i.onload = () => { clearTimeout(t); res(i); }; i.onerror = () => { clearTimeout(t); res(null); }; i.src = src; }); }
+async function wrapBlob() {
+  toast("Making your image…");
+  try { await document.fonts.load("80px Anton"); } catch {}
+  const w = wrapData(wrapYear);
+  const make = async posters => {
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d"), Y = getComputedStyle(document.documentElement).getPropertyValue("--y").trim() || "#ffd60a";
+    const hex = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; x.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); };
+    const rr = (a, b, c, d, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, c, d, r) : x.rect(a, b, c, d); };
+    x.fillStyle = "#0a0a0a"; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,214,10,.06)"; x.lineWidth = 3;
+    for (let r = 0; r < 18; r++) for (let c = 0; c < 17; c++) { hex(c * 69, r * 80 + (c % 2 ? 40 : 0), 46); x.stroke(); }
+    const R = 46; x.fillStyle = "#FDBA12"; x.beginPath(); x.arc(110, 110, R, 0, 7); x.fill(); x.fillStyle = "#0a0a0a";
+    for (let i = 0; i < 6; i++) { const a = (-90 + 60 * i) * Math.PI / 180; hex(110 + R * .62 * Math.cos(a), 110 + R * .62 * Math.sin(a), R * .31); x.fill(); }
+    x.fillStyle = "#fff"; x.beginPath(); x.arc(110, 110, R * .15, 0, 7); x.fill();
+    x.textBaseline = "middle"; x.font = "60px Anton, Impact, sans-serif"; x.fillStyle = "#fff"; x.fillText("FLICK", 178, 114); x.fillStyle = Y; x.fillText("HONEY", 178 + x.measureText("FLICK").width, 114);
+    x.textBaseline = "alphabetic"; x.fillStyle = Y; x.font = "170px Anton, Impact, sans-serif"; x.fillText(w.y, 64, 360);
+    x.fillStyle = "#fff"; x.font = "64px Anton, Impact, sans-serif"; x.fillText("MY YEAR IN MOVIES", 66, 445);
+    [[String(w.n), w.n === 1 ? "movie watched" : "movies watched"], [Math.round(w.mins / 60) + "h", "of movies"], [String(w.liked), w.liked === 1 ? "movie loved" : "movies loved"]].forEach(([big, lab], i) => {
+      const bx = 64 + i * 324, by = 490; x.fillStyle = "#181818"; rr(bx, by, 300, 170, 22); x.fill();
+      x.fillStyle = Y; x.font = "86px Anton, Impact, sans-serif"; x.fillText(big, bx + 26, by + 104);
+      x.fillStyle = "#b9b4a8"; x.font = "600 28px Inter, Arial, sans-serif"; x.fillText(lab, bx + 26, by + 146);
+    });
+    let ty = 730; x.font = "600 34px Inter, Arial, sans-serif";
+    const line = (lab, val) => { if (!val) return; x.fillStyle = "#b9b4a8"; x.fillText(lab, 66, ty); x.fillStyle = "#fff"; x.fillText(val.length > 34 ? val.slice(0, 33) + "…" : val, 66 + x.measureText(lab).width + 12, ty); ty += 56; };
+    line("Top genres:", w.genres.map(g => g[0]).join(", ")); line("Favourite actor:", w.actor?.[0]); line("Favourite director:", w.director?.[0]);
+    const py = 940, pw = 180, ph = 270;
+    w.top.forEach((m, i) => {
+      const px = 64 + i * 196; x.fillStyle = "#1d1d1d"; rr(px, py, pw, ph, 14); x.fill();
+      const im = posters[i]; if (im) { x.save(); rr(px, py, pw, ph, 14); x.clip(); x.drawImage(im, px, py, pw, ph); x.restore(); }
+      else { x.fillStyle = Y; x.font = "26px Anton, Impact, sans-serif"; x.fillText((m.t || "").slice(0, 12), px + 12, py + 140); }
+      x.fillStyle = Y; x.beginPath(); x.arc(px + 26, py + 26, 22, 0, 7); x.fill(); x.fillStyle = "#000"; x.font = "28px Anton, Impact, sans-serif"; x.textAlign = "center"; x.fillText(i + 1, px + 26, py + 37); x.textAlign = "left";
+    });
+    x.fillStyle = "#8f8a7e"; x.font = "600 28px Inter, Arial, sans-serif"; x.fillText("flickhoney.com", 64, 1290);
+    return new Promise(res => { try { cv.toBlob(b => res(b), "image/png"); } catch { res(null); } });
+  };
+  const posters = await Promise.all(w.top.map(m => m.p ? loadImg(IMG(m.p)) : null));
+  return (await make(posters)) || (await make([])); // falls back to no posters if images can't be used
+}
+
+/* ---------- shareable lists ---------- */
+const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+async function shareListLink(name, ids) {
+  if (!isPro()) return openPro("Sharing lists is part of Flickhoney Pro.");
+  if (!ids.length) return toast("This list is empty");
+  const url = location.origin + location.pathname + "#list/" + b64e(JSON.stringify({ n: name, i: ids.slice(0, 120).map(Number) }));
+  try { if (navigator.share) { await navigator.share({ title: `${name} · Flickhoney`, url }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("List link copied"); } catch { prompt("Copy this link:", url); }
+}
+async function showSharedList(code) {
+  const pg = $("#moviePage"); let data;
+  try { data = JSON.parse(b64d(code)); } catch { pg.innerHTML = `<div class="sec"><div class="empty">This list link is broken.</div><p><a class="btn" href="#">Back to Flickhoney</a></p></div>`; return; }
+  const ids = (data.i || []).filter(n => Number.isInteger(n)).slice(0, 120), name = String(data.n || "Shared list").slice(0, 60);
+  document.title = `${name} · Flickhoney`; window.scrollTo(0, 0);
+  pg.innerHTML = `<section class="sec sharedhead"><a class="back" href="#">‹ Back to Flickhoney</a><p class="mut">A movie list shared on Flickhoney</p><h1 class="lh">${esc(name)}</h1><p class="mut">${ids.length} ${ids.length === 1 ? "movie" : "movies"}</p><div class="myvote"><button class="btn" id="saveShared">${ICON.list}Save to my lists${isPro() ? "" : ` <span class="protag">${ICON.lock}PRO</span>`}</button></div></section><section class="sec"><div class="grid" id="sharedGrid">${skeletons(Math.min(ids.length, 12))}</div></section><div class="pad"></div>`;
+  const movies = (await Promise.all(ids.map(id => enqueue(() => tmdb(`/movie/${id}`)).catch(() => null)))).filter(Boolean);
+  const g = $("#sharedGrid"); if (!g) return;
+  g.innerHTML = movies.map(m => card(m)).join("") || `<div class="empty">No movies found.</div>`;
+  $("#saveShared").onclick = () => {
+    if (!isPro()) return openPro("Saving lists is part of Flickhoney Pro.");
+    const k = "l" + Date.now().toString(36);
+    db.lists[k] = { name, ids: movies.map(m => String(m.id)), at: Date.now() };
+    movies.forEach(m => { const id = String(m.id); db.movies[id] = Object.assign({ id }, db.movies[id] || {}, MOV.get(id), { at: db.movies[id]?.at || Date.now() }); });
+    saveDb(); counts(); toast(`Saved “${name}” to your lists`);
+  };
+}
+
+/* ---------- CSV export / Letterboxd & IMDb import ---------- */
+function exportCSV() {
+  if (!isPro()) return openPro("Export to Excel is part of Flickhoney Pro.");
+  const listsOf = id => Object.values(db.lists).filter(l => l.ids.includes(String(id))).map(l => l.name).join("; ");
+  const rows = [["TMDB ID", "Title", "Year", "Status", "Liked", "My rating", "Watched on", "Rewatches", "Notes", "Lists", "Genres", "Runtime (min)", "TMDB score", "Link"]];
+  Object.values(db.movies).forEach(m => rows.push([m.id, m.t, m.y, m.w === "seen" ? "Watched" : m.w === "to" ? "To watch" : "", m.v === 1 ? "Liked" : m.v === -1 ? "Disliked" : "", m.my?.rating || "", m.my?.date || "", m.my?.rewatch || "", m.my?.notes || "", listsOf(m.id), (m.g || []).join("; "), m.rt || "", m.r ? Number(m.r).toFixed(1) : "", `https://www.themoviedb.org/movie/${m.id}`]));
+  const csv = "﻿" + rows.map(r => r.map(v => { v = String(v ?? ""); return /[",\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n");
+  download(new Blob([csv], { type: "text/csv;charset=utf-8" }), `flickhoney-${todayStr()}.csv`);
+}
+function parseCSV(t) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function importCSV(file) {
+  let rows;
+  try { rows = parseCSV((await file.text()).replace(/^﻿/, "")); } catch { return toast("Couldn't read that file"); }
+  const head = (rows.shift() || []).map(h => h.trim()), ix = n => head.indexOf(n);
+  const isImdb = ix("Const") >= 0, isLb = ix("Name") >= 0 && ix("Year") >= 0;
+  const box = $("#listBox"); $("#listModal").hidden = false;
+  if (!isImdb && !isLb) { box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button><h2 class="mh">Import</h2><p class="mut">This file doesn't look like a Letterboxd or IMDb export. Use watched.csv, ratings.csv, diary.csv or watchlist.csv from Letterboxd, or ratings.csv / watchlist from IMDb.</p>`; return; }
+  rows = rows.slice(0, 3000);
+  const src = isImdb ? "IMDb" : "Letterboxd", guessTo = /watchlist/i.test(file.name);
+  box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button><h2 class="mh">Import from ${src}</h2><p>Found <b>${rows.length}</b> movies in <b>${esc(file.name)}</b>. Add them as:</p><div class="proacts"><button class="btn${guessTo ? " ghost" : ""}" data-imp="seen">${ICON.seen}Watched</button><button class="btn${guessTo ? "" : " ghost"}" data-imp="to">${ICON.to}To watch</button></div><p class="small">Ratings and watch dates are copied into your diary.</p>`;
+  box.onclick = async e => {
+    const b = e.target.closest("[data-imp]"); if (!b) return; box.onclick = null;
+    const as = b.dataset.imp; let done = 0, ok = 0; const miss = [];
+    box.innerHTML = `<h2 class="mh">Importing from ${src}…</h2><div class="track big"><i id="impBar" style="width:0"></i></div><p class="mut" id="impTxt">Matching 0 of ${rows.length}</p>`;
+    const val = (r, n) => (ix(n) >= 0 ? (r[ix(n)] || "").trim() : "");
+    await Promise.all(rows.map(r => enqueue(async () => {
+      let m = null; const title = isImdb ? val(r, "Title") : val(r, "Name"), yr = val(r, "Year");
+      try {
+        if (isImdb) { const tt = val(r, "Const"); if (/^tt\d+$/.test(tt)) m = (await tmdb(`/find/${tt}`, { external_source: "imdb_id" })).movie_results?.[0]; }
+        else { m = (await tmdb("/search/movie", { query: title, primary_release_year: yr })).results?.[0] || (await tmdb("/search/movie", { query: title })).results?.[0]; }
+      } catch {}
+      if (m) {
+        remember(m); const id = String(m.id), cur = db.movies[id] || {};
+        const rating = isImdb ? +val(r, "Your Rating") || 0 : Math.round((+val(r, "Rating") || 0) * 2);
+        const date = (isImdb ? val(r, "Date Rated") : val(r, "Watched Date") || val(r, "Date")).slice(0, 10);
+        const patch = { w: as === "to" && cur.w === "seen" ? "seen" : as };
+        if (as === "seen" && (rating || date)) patch.my = Object.assign({}, cur.my || {}, rating ? { rating } : {}, /^\d{4}-\d\d-\d\d$/.test(date) ? { date } : {});
+        db.movies[id] = Object.assign({ id }, cur, MOV.get(id), patch, { at: Date.now() }); ok++;
+      } else miss.push(title + (yr ? ` (${yr})` : ""));
+      done++;
+      const bar = $("#impBar"); if (bar) { bar.style.width = done / rows.length * 100 + "%"; $("#impTxt").textContent = `Matching ${done} of ${rows.length}`; }
+    })));
+    saveDb(); counts(); renderList();
+    box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button><h2 class="mh">Import finished</h2><p>Added <b>${ok}</b> movies to <b>${as === "to" ? "To watch" : "Watched"}</b>.</p>${miss.length ? `<details><summary>${miss.length} couldn't be matched</summary><p class="small">${miss.slice(0, 200).map(esc).join("<br>")}</p></details>` : ""}`;
+  };
+}
+
+/* ---------- Pro settings (inside ⚙ Settings) ---------- */
+async function renderProSettings() {
+  const box = $("#proSettings"); if (!box) return;
+  if (!isPro()) { box.innerHTML = `<div class="diary locked"><div><b>Pro settings</b><span class="mut">Pick your streaming services, colour themes, pure black mode and a compact grid.</span></div><button type="button" class="btn ghost" data-open-pro>${ICON.lock} Pro</button></div>`; return; }
+  box.innerHTML = `<h3 class="psh">My streaming services <small>${esc(COUNTRIES[cfg.COUNTRY] || cfg.COUNTRY)}</small></h3><div class="svcgrid" id="svcGrid"><p class="mut">Loading services…</p></div>
+    <h3 class="psh">Theme colour</h3><div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="sw${db.prefs.theme === k ? " on" : ""}" data-theme="${k}" style="--c:${t[0]}" aria-label="${k} theme" title="${k}"></button>`).join("")}</div>
+    <label class="tog"><input type="checkbox" id="pOled" ${db.prefs.oled ? "checked" : ""}> Pure black background (saves battery on OLED phones)</label>
+    <label class="tog"><input type="checkbox" id="pCompact" ${db.prefs.compact ? "checked" : ""}> Compact poster grid (more posters, no titles)</label>`;
+  box.onclick = e => {
+    const t = e.target.closest("[data-theme]");
+    if (t) { db.prefs.theme = t.dataset.theme; saveDb(); applyPrefs(); $$(".sw", box).forEach(s => s.classList.toggle("on", s === t)); }
+    const s = e.target.closest("[data-svc]");
+    if (s) { const id = +s.dataset.svc, l = db.prefs.services, i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); s.classList.toggle("on", i < 0); saveDb(); }
+  };
+  $("#pOled").onchange = e => { db.prefs.oled = e.target.checked; saveDb(); applyPrefs(); };
+  $("#pCompact").onchange = e => { db.prefs.compact = e.target.checked; saveDb(); applyPrefs(); };
+  try {
+    const list = await loadProviders();
+    const g = $("#svcGrid"); if (g) g.innerHTML = list.map(p => `<button type="button" class="svcb${db.prefs.services.includes(p.provider_id) ? " on" : ""}" data-svc="${p.provider_id}" title="${esc(p.provider_name)}"><img src="${esc(IMG(p.logo_path, "w92"))}" alt="" loading="lazy"><span>${esc(p.provider_name)}</span></button>`).join("");
+  } catch { const g = $("#svcGrid"); if (g) g.innerHTML = `<p class="mut">Couldn't load services right now.</p>`; }
+}
+
+/* ---------- mouse drag scrolling for every row ---------- */
+(() => {
+  let el = null, x0 = 0, s0 = 0, dx = 0, moved = false;
+  const SEL = ".rail,.row,.cast,.svcgrid";
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const t = e.target.closest(SEL); if (!t || t.scrollWidth <= t.clientWidth + 2) return;
+    el = t; x0 = e.clientX; s0 = t.scrollLeft; moved = false;
+  });
+  document.addEventListener("pointermove", e => {
+    if (!el) return;
+    dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) > 6) { moved = true; el.classList.add("dragging"); }
+    if (moved) { el.scrollLeft = s0 - dx; e.preventDefault(); }
+  });
+  const end = () => {
+    if (!el) return; const t = el; el = null;
+    if (!moved) return;
+    t.classList.remove("dragging");
+    if (t.id === "heroRail") {
+      const w = t.clientWidth, n = t.children.length, i = Math.round(s0 / w) + (dx < -60 ? 1 : dx > 60 ? -1 : 0);
+      t.scrollTo({ left: Math.max(0, Math.min(n - 1, i)) * w, behavior: "smooth" });
+    }
+    setTimeout(() => { moved = false; }, 0);
+  };
+  document.addEventListener("pointerup", end);
+  document.addEventListener("pointercancel", end);
+  window.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  document.addEventListener("dragstart", e => { if (e.target.closest(SEL)) e.preventDefault(); });
+})();
+
 /* ---------- settings ---------- */
 const sCountry = $("#sCountry");
 sCountry.innerHTML = Object.entries(COUNTRIES).map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
@@ -740,8 +1244,10 @@ function openSettings(first) {
   $("#setIntro").textContent = first ? "Welcome! Flickhoney needs a free TMDB key to load movies. Paste it below once; it is saved in this browser." : "Your keys are saved in this browser only.";
   $(".x", $("#settingsModal")).hidden = !!first;
   $("#setErr").hidden = true; $("#settingsModal").hidden = false; $("#sTmdb").focus();
+  renderProSettings();
 }
 $("#openSettings").onclick = () => openSettings(false);
+sCountry.onchange = () => { if (!isPro()) return; const old = cfg.COUNTRY; cfg.COUNTRY = sCountry.value; renderProSettings().finally(() => { cfg.COUNTRY = old; }); };
 $("#settingsForm").onsubmit = async e => {
   e.preventDefault();
   const old = cfg.TMDB_KEY;
@@ -754,18 +1260,18 @@ $("#settingsForm").onsubmit = async e => {
 /* ---------- routing ---------- */
 let homeScroll = 0, pendingScroll = null;
 function go(sec) {
-  if (location.hash.startsWith("#movie/")) { pendingScroll = sec; location.hash = ""; }
+  if (location.hash.startsWith("#movie/") || location.hash.startsWith("#list/")) { pendingScroll = sec; location.hash = ""; }
   else $("#" + sec).scrollIntoView({ behavior: "smooth" });
 }
 $$("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
 function route() {
-  const h = location.hash, mm = h.match(/^#movie\/(\d+)/);
+  const h = location.hash, mm = h.match(/^#movie\/(\d+)/), ml = h.match(/^#list\/([\w-]+)/);
   closeModals();
-  if (mm) {
+  if (mm || ml) {
     if (stAudio) { stAudio.pause(); stAudio = null; }
     if (!$("#home").hidden) homeScroll = scrollY;
     $("#home").hidden = true; $("#moviePage").hidden = false;
-    showMovie(mm[1]);
+    if (mm) showMovie(mm[1]); else showSharedList(ml[1]);
   } else {
     const wasMovie = !$("#moviePage").hidden;
     if (stAudio) { stAudio.pause(); stAudio = null; }
@@ -784,6 +1290,7 @@ async function start() {
   if (!cfg.TMDB_KEY) { openSettings(true); return; }
   try { GENRES = (await tmdb("/genre/movie/list")).genres; } catch (e) { if (e.status === 401) { openSettings(true); return; } }
   $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  renderAdv();
   loadHero(); spin(); loadMood(); loadGenreChips(); browse(true);
   if (!started) { started = true; route(); }
 }
