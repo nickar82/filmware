@@ -505,3 +505,6 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .plan.life{background:linear-gradient(160deg,var(--ydim),var(--panel) 60%)}
 .probox{width:min(820px,100%)}
 #moreFilters[aria-pressed=true] b{color:var(--y)}
+
+.details .mut#noBox{margin:0 0 8px}
+.details dl:empty{display:none}

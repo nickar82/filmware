@@ -468,8 +468,6 @@ async function showMovie(id) {
   <section class="sec"><h2>Ratings</h2><div class="scores" id="scores">${scoreCards(m, null, imdbId)}</div>
   ${cfg.OMDB_KEY ? "" : `<p class="small">Add a free OMDb key in Settings (⚙) to show IMDb, Rotten Tomatoes and Metacritic scores here.</p>`}</section>
 
-  ${details(m)}
-
   <section class="sec" id="colSec" hidden></section>
 
   <section class="sec two">
@@ -492,13 +490,15 @@ async function showMovie(id) {
   <section class="sec"><h2>Reviews</h2>${reviews(m)}</section>
 
   ${recs.length ? `<section class="sec"><h2>More like this</h2><div class="row">${recs.map(x => card(x)).join("")}</div></section>` : ""}
+
+  ${details(m)}
   <div class="pad"></div>`;
 
   renderProviders(m);
   $("#shareBtn").onclick = () => share(m);
   $("#addList").onclick = () => isPro() ? openListModal(m.id) : openPro("Custom lists are part of Flickhoney Pro.");
   fillAds();
-  if (imdbId && cfg.OMDB_KEY) omdb(imdbId).then(o => { const b = $("#usGross"); if (curMovie === m && b && o && o.BoxOffice && o.BoxOffice !== "N/A") { b.textContent = o.BoxOffice; b.closest(".dl").hidden = false; } });
+  if (imdbId && cfg.OMDB_KEY) omdb(imdbId).then(o => { const b = $("#usGross"); if (curMovie === m && b && o && o.BoxOffice && o.BoxOffice !== "N/A") { b.textContent = o.BoxOffice; b.closest(".dl").hidden = false; const nb = $("#noBox"); if (nb) nb.hidden = true; } });
   $("#wCountry").onchange = e => { cfg.COUNTRY = e.target.value; saveSettings(); renderProviders(m); };
   const tr = $("#trailer");
   if (tr) tr.onclick = e => {
@@ -626,7 +626,7 @@ function details(m) {
   ].join("");
   return `<section class="sec two details">
     <div><h2>Details</h2><dl>${left}</dl></div>
-    <div><h2>Box office</h2>${m.budget || m.revenue || cfg.OMDB_KEY ? `<dl>${box}</dl>` : `<p class="mut">No box office figures on TMDB yet.</p>`}
+    <div><h2>Box office</h2>${m.budget || m.revenue ? "" : `<p class="mut" id="noBox">No box office figures yet.</p>`}<dl>${box}</dl>
       <h2 style="margin-top:28px">Tech specs</h2><dl>${tech}</dl></div>
   </section>`;
 }
