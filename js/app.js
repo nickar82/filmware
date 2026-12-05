@@ -241,10 +241,12 @@ let bPage = 1, bBusy = false;
 function filters() {
   return { q: $("#q").value.trim(), g: $("#fGenre").value, d: fDecade.value, y: fYear.value, r: $("#fRating").value, s: $("#fSort").value };
 }
+let bAgain = false;
 async function browse(reset) {
-  if (bBusy) return; bBusy = true;
+  if (bBusy) { if (reset) bAgain = true; return; }
+  bBusy = true;
   const f = filters(), grid = $("#grid"), more = $("#loadMore");
-  if (reset) { bPage = 1; grid.innerHTML = skeletons(12); }
+  if (reset) { bPage = 1; grid.style.minHeight = grid.offsetHeight + "px"; grid.innerHTML = skeletons(12); }
   try {
     let d, list;
     if (f.q) {
@@ -275,11 +277,23 @@ async function browse(reset) {
     more.hidden = bPage >= Math.min(d.total_pages, 500);
     fillAds(); markServiceBadges(grid);
   } catch (e) { if (reset) grid.innerHTML = errBox(e); }
+  grid.style.minHeight = "";
   bBusy = false;
+  if (bAgain) { bAgain = false; browse(true); }
 }
 $("#loadMore").onclick = () => { bPage++; browse(false); };
 let qT;
-$("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(() => browse(true), 350); };
+let qScrolled = false;
+$("#q").oninput = () => {
+  clearTimeout(qT);
+  if (!qScrolled && $("#q").value.trim()) {
+    qScrolled = true;
+    if (location.hash.startsWith("#movie/") || location.hash.startsWith("#list/")) go("browse");
+    else { const r = $("#browse").getBoundingClientRect(); if (r.top > innerHeight * .6 || r.bottom < 0) $("#browse").scrollIntoView({ behavior: "smooth" }); }
+  }
+  if (!$("#q").value.trim()) qScrolled = false;
+  qT = setTimeout(() => browse(true), 350);
+};
 $("#searchForm").onsubmit = e => { e.preventDefault(); clearTimeout(qT); go("browse"); browse(true); };
 
 /* ---------- my lists ---------- */
@@ -513,6 +527,43 @@ async function showMovie(id) {
   if (imdbId && cfg.OMDB_KEY) omdb(imdbId).then(o => { if (curMovie === m && o && o.Response !== "False") $("#scores").innerHTML = scoreCards(m, o, imdbId); });
 }
 
+/* ---------- theme music (Pro) ---------- */
+let themeFade = null;
+function pickTheme(tracks) {
+  const ok = tracks.filter(t => t.previewUrl);
+  for (const re of [/main title|main theme/i, /\btheme\b/i, /opening|prologue|overture|suite/i]) { const t = ok.find(x => re.test(x.trackName)); if (t) return t; }
+  return ok[0];
+}
+function playTheme(m, tracks) {
+  const t = pickTheme(tracks); if (!t || curMovie !== m) return;
+  stopAudio();
+  const a = new Audio(t.previewUrl); a.volume = 0; stAudio = a;
+  a.play().then(() => {
+    let v = 0; clearInterval(themeFade);
+    themeFade = setInterval(() => { v = Math.min(.4, v + .02); a.volume = v; if (v >= .4) clearInterval(themeFade); }, 80);
+    const b = $(`.tplay[data-prev="${CSS.escape(t.previewUrl)}"]`); if (b) { b.classList.add("on"); b.innerHTML = ICON.pause; }
+    showThemeBar(t.trackName);
+  }).catch(() => { showThemeBar(t.trackName, true); }); // browser blocked autoplay: show a play button instead
+  a.onended = () => { hideThemeBar(); $$(".tplay.on").forEach(x => { x.classList.remove("on"); x.innerHTML = ICON.play; }); };
+  themeTrack = { m, tracks };
+}
+let themeTrack = null;
+function showThemeBar(name, blocked) {
+  let bar = $("#themeBar");
+  if (!bar) { bar = document.createElement("div"); bar.id = "themeBar"; bar.className = "themebar"; document.body.appendChild(bar); }
+  bar.innerHTML = `<span class="eq${blocked ? " off" : ""}" aria-hidden="true"><i></i><i></i><i></i></span><span class="tbn"><small>Theme music</small>${esc(name)}</span>${blocked ? `<button class="btn sm" id="tbPlay">${ICON.play}Play</button>` : ""}<button class="tbmute" id="tbMute" aria-label="Mute theme music" title="Mute theme music (remembered)"><svg class="i" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg></button>`;
+  bar.hidden = false;
+  $("#tbMute").onclick = () => { db.prefs.mute = true; saveDb(); stopAudio(); toast("Theme music muted. Turn it back on in ⚙ Settings."); };
+  const pb = $("#tbPlay"); if (pb) pb.onclick = () => { if (themeTrack) playTheme(themeTrack.m, themeTrack.tracks); };
+}
+function hideThemeBar() { const b = $("#themeBar"); if (b) b.hidden = true; }
+function stopAudio() {
+  clearInterval(themeFade);
+  if (stAudio) { stAudio.pause(); stAudio = null; }
+  $$(".tplay.on").forEach(x => { x.classList.remove("on"); x.innerHTML = ICON.play; });
+  hideThemeBar();
+}
+
 /* ---------- crew ---------- */
 const JOBS = [
   ["Director", "Director"], ["Screenplay", "Screenplay"], ["Writer", "Writer"], ["Story", "Story"], ["Novel", "Novel"], ["Characters", "Characters"],
@@ -564,9 +615,11 @@ async function loadSoundtrack(m) {
     box.innerHTML = `<div class="album"><img src="${esc((al.artworkUrl100 || "").replace("100x100", "400x400"))}" alt="" loading="lazy"><div class="ainfo"><h3>${esc(al.collectionName)}</h3><p class="mut">${esc(al.artistName)} · ${esc(year(al.releaseDate))} · ${al.trackCount} tracks</p><a class="btn ghost" href="${esc(al.collectionViewUrl)}" target="_blank" rel="noopener">Open album</a></div>
       <ol class="tracks">${tracks.slice(0, 40).map(tr => `<li><button class="tplay" ${tr.previewUrl ? `data-prev="${esc(tr.previewUrl)}"` : "disabled"} aria-label="Play preview of ${esc(tr.trackName)}">${ICON.play}</button><span class="tn">${esc(tr.trackName)}<small>${esc(tr.artistName)}</small></span><span class="tt">${mmss(tr.trackTimeMillis)}</span></li>`).join("")}</ol></div>
       <p class="small">30-second previews from Apple Music.</p>`;
+    if (isPro() && !db.prefs.mute) playTheme(m, tracks);
     box.onclick = e => {
       const b = e.target.closest("[data-prev]"); if (!b) return;
       const playing = b.classList.contains("on");
+      hideThemeBar();
       if (stAudio) { stAudio.pause(); stAudio = null; }
       $$(".tplay.on").forEach(x => { x.classList.remove("on"); x.innerHTML = ICON.play; });
       if (playing) return;
@@ -766,6 +819,7 @@ const FEATURES = [
   ["Your own lists, shareable", "Make lists and send them to friends with a link."],
   ["Stats and Flickhoney Wrapped", "Your year in movies, as an image to share."],
   ["Import and export", "Bring your history from Letterboxd or IMDb. Export to Excel."],
+  ["Theme music", "Each movie's main theme plays softly when you open it. One tap to mute."],
   ["Themes", "Colour themes, pure black mode and a compact poster grid."],
   ["Support an indie developer", "Every subscription keeps Flickhoney growing."]
 ];
@@ -1188,7 +1242,8 @@ async function renderProSettings() {
   box.innerHTML = `<h3 class="psh">My streaming services <small>${esc(COUNTRIES[cfg.COUNTRY] || cfg.COUNTRY)}</small></h3><div class="svcgrid" id="svcGrid"><p class="mut">Loading services…</p></div>
     <h3 class="psh">Theme colour</h3><div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button type="button" class="sw${db.prefs.theme === k ? " on" : ""}" data-theme="${k}" style="--c:${t[0]}" aria-label="${k} theme" title="${k}"></button>`).join("")}</div>
     <label class="tog"><input type="checkbox" id="pOled" ${db.prefs.oled ? "checked" : ""}> Pure black background (saves battery on OLED phones)</label>
-    <label class="tog"><input type="checkbox" id="pCompact" ${db.prefs.compact ? "checked" : ""}> Compact poster grid (more posters, no titles)</label>`;
+    <label class="tog"><input type="checkbox" id="pCompact" ${db.prefs.compact ? "checked" : ""}> Compact poster grid (more posters, no titles)</label>
+    <label class="tog"><input type="checkbox" id="pMusic" ${db.prefs.mute ? "" : "checked"}> Play theme music on movie pages</label>`;
   box.onclick = e => {
     const t = e.target.closest("[data-theme]");
     if (t) { db.prefs.theme = t.dataset.theme; saveDb(); applyPrefs(); $$(".sw", box).forEach(s => s.classList.toggle("on", s === t)); }
@@ -1197,6 +1252,7 @@ async function renderProSettings() {
   };
   $("#pOled").onchange = e => { db.prefs.oled = e.target.checked; saveDb(); applyPrefs(); };
   $("#pCompact").onchange = e => { db.prefs.compact = e.target.checked; saveDb(); applyPrefs(); };
+  $("#pMusic").onchange = e => { db.prefs.mute = !e.target.checked; saveDb(); if (db.prefs.mute) stopAudio(); };
   try {
     const list = await loadProviders();
     const g = $("#svcGrid"); if (g) g.innerHTML = list.map(p => `<button type="button" class="svcb${db.prefs.services.includes(p.provider_id) ? " on" : ""}" data-svc="${p.provider_id}" title="${esc(p.provider_name)}"><img src="${esc(IMG(p.logo_path, "w92"))}" alt="" loading="lazy"><span>${esc(p.provider_name)}</span></button>`).join("");
@@ -1268,13 +1324,13 @@ function route() {
   const h = location.hash, mm = h.match(/^#movie\/(\d+)/), ml = h.match(/^#list\/([\w-]+)/);
   closeModals();
   if (mm || ml) {
-    if (stAudio) { stAudio.pause(); stAudio = null; }
+    stopAudio();
     if (!$("#home").hidden) homeScroll = scrollY;
     $("#home").hidden = true; $("#moviePage").hidden = false;
     if (mm) showMovie(mm[1]); else showSharedList(ml[1]);
   } else {
     const wasMovie = !$("#moviePage").hidden;
-    if (stAudio) { stAudio.pause(); stAudio = null; }
+    stopAudio();
     $("#moviePage").hidden = true; $("#moviePage").innerHTML = ""; $("#home").hidden = false;
     document.title = "Flickhoney"; curMovie = null; renderList();
     if (pendingScroll) { const s = pendingScroll; pendingScroll = null; requestAnimationFrame(() => $("#" + s).scrollIntoView()); }
