@@ -693,12 +693,34 @@ async function share(m) {
   catch { prompt("Copy this link:", url); }
 }
 
+// Straight to the service: open its own search for the title (TMDB gives no deep links).
+// Services not in this list fall back to the TMDB/JustWatch page.
+const PROV_LINKS = [
+  [/^netflix/i, q => `https://www.netflix.com/search?q=${q}`],
+  [/amazon|prime video/i, q => `https://www.primevideo.com/search?phrase=${q}`],
+  [/disney/i, q => `https://www.disneyplus.com/search?q=${q}`],
+  [/apple tv/i, q => `https://tv.apple.com/search?term=${q}`],
+  [/hbo max|^max\b/i, q => `https://play.hbomax.com/search?q=${q}`],
+  [/google play/i, q => `https://play.google.com/store/search?q=${q}&c=movies`],
+  [/youtube/i, q => `https://www.youtube.com/results?search_query=${q}`],
+  [/paramount/i, q => `https://www.paramountplus.com/search/?q=${q}`],
+  [/mubi/i, q => `https://mubi.com/search/films?query=${q}`],
+  [/crunchyroll/i, q => `https://www.crunchyroll.com/search?q=${q}`],
+  [/rakuten/i, q => `https://www.rakuten.tv/search?q=${q}`],
+  [/plex/i, q => `https://watch.plex.tv/search?q=${q}`],
+  [/pluto/i, q => `https://pluto.tv/search/details?query=${q}`]
+];
+function provLink(p, title, fallback) {
+  const hit = PROV_LINKS.find(([re]) => re.test(p.provider_name || ""));
+  return hit && title ? hit[1](encodeURIComponent(title)) : fallback;
+}
 function renderProviders(m) {
   const all = m["watch/providers"]?.results || {}, r = all[cfg.COUNTRY];
   const box = $("#providers"); if (!box) return;
   const groups = [["flatrate", "Stream"], ["free", "Free"], ["ads", "Free with ads"], ["rent", "Rent"], ["buy", "Buy"]];
-  const html = r ? groups.filter(([k]) => r[k]?.length).map(([k, n]) => `<h3>${n}</h3><div class="provs">${r[k].slice(0, 8).map(p => `<a class="prov" href="${esc(r.link)}" target="_blank" rel="noopener"><img src="${esc(IMG(p.logo_path, "w92"))}" alt="" loading="lazy">${esc(p.provider_name)}</a>`).join("")}</div>`).join("") : "";
-  box.innerHTML = html ? html + `<p class="small">Powered by JustWatch. Prices and catalogues change often.</p>` : `<div class="empty">Not available to stream or rent in ${esc(COUNTRIES[cfg.COUNTRY] || cfg.COUNTRY)} right now.${Object.keys(all).length ? ` Available in ${Object.keys(all).length} other countries.` : ""}</div>`;
+  const q = m.name || m.title || "";
+  const html = r ? groups.filter(([k]) => r[k]?.length).map(([k, n]) => `<h3>${n}</h3><div class="provs">${r[k].slice(0, 8).map(p => `<a class="prov" href="${esc(provLink(p, q, r.link))}" target="_blank" rel="noopener"><img src="${esc(IMG(p.logo_path, "w92"))}" alt="" loading="lazy">${esc(p.provider_name)}</a>`).join("")}</div>`).join("") : "";
+  box.innerHTML = html ? html + `<p class="small">Buttons open each service's search for this title. <a href="${esc(r.link)}" target="_blank" rel="noopener">All options and prices</a> · Powered by JustWatch. Catalogues change often.</p>` : `<div class="empty">Not available to stream or rent in ${esc(COUNTRIES[cfg.COUNTRY] || cfg.COUNTRY)} right now.${Object.keys(all).length ? ` Available in ${Object.keys(all).length} other countries.` : ""}</div>`;
 }
 
 function reviews(m) {
