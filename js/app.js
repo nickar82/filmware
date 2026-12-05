@@ -433,7 +433,7 @@ async function showMovie(id) {
 
   <section class="sec" id="soundtrack"><h2>Soundtrack</h2><div id="stBox">${soundtrackShell(m, crew)}</div></section>
 
-  ${shots.length ? `<section class="sec"><h2>Screenshots</h2><div class="shots">${shots.map((s, i) => `<button class="shot" data-shot="${i}" aria-label="Open screenshot ${i + 1}"><img src="${esc(IMG(s.file_path, "w780"))}" alt="" loading="lazy"></button>`).join("")}</div></section>` : ""}
+  ${shots.length ? `<section class="sec"><h2>Pictures</h2><div class="shots">${shots.map((s, i) => `<button class="shot" data-shot="${i}" aria-label="Open picture ${i + 1}"><img src="${esc(IMG(s.file_path, "w780"))}" alt="" loading="lazy"></button>`).join("")}</div></section>` : ""}
 
   <section class="sec"><h2>Reviews</h2>${reviews(m)}</section>
 
