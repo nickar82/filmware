@@ -1,0 +1,12 @@
+rules_version = '2';
+// Firestore security rules for this site's sign-in sync (Firebase console → Firestore Database → Rules → paste → Publish).
+// Each signed-in person can read and write only their own document, with only the fields the site uses.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['db', 'lic', 'at', 'site', 'v']);
+    }
+  }
+}
