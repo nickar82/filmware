@@ -67,8 +67,8 @@ window.HONEY_SITE = {
   // FORM_URL: Brevo → Contacts → Forms → this site's form → Share → the form's action URL (…sibforms.com/serve/…)
   // LIST_ID: the number of this site's Brevo list. Sending runs from .github/workflows/newsletter.yml (needs the BREVO_KEY secret).
   NEWS: {
-    FORM_URL: "",
-    LIST_ID: 0,
+    FORM_URL: "https://36685711.sibforms.com/serve/MUIFAKiG50EJkFjB0S7mi-dFKa3WPAIyDhnZjUkjT8STporP0b0TFngVCDbAmw2BGRWv_vtJA0MlDgnaxs81AAl2tCAm_h8orpaO-NORRXi4c10gvnOUeSoU0JD5QPiPZ6UyyUELE7apWNRaXpkLs5l9hXJXrIEUx0UyQHFoIUdk3mnpKCWCv0SjDYAkKYtxv7Q11C-MBtxWL-l9Jw",
+    LIST_ID: 3,
     SENDER_EMAIL: "news@flickhoney.com",
     SENDER_NAME: "Flickhoney",
     LABEL: "Email me the weekly Flickhoney newsletter"
