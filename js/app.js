@@ -250,10 +250,34 @@ async function browse(reset) {
   try {
     let d, list;
     if (f.q) {
-      d = await tmdb("/search/movie", { query: f.q, page: bPage, include_adult: false, primary_release_year: f.y });
-      list = advClient(d.results.filter(m => (!f.g || m.genre_ids.includes(+f.g)) && (!f.d || f.y || (+year(m.release_date) >= +f.d && +year(m.release_date) <= +f.d + 9)) && (!f.r || m.vote_average >= +f.r)), true);
-      $("#browseTitle").textContent = "Search results";
-      $("#count").innerHTML = `<span>${fmtNum(d.total_results)}</span> results for “${esc(f.q)}”${list.length < d.results.length ? " (filters applied)" : ""}`;
+      // a person's name (actor, director, writer, composer) also finds everything they worked on
+      const [dd, who] = await Promise.all([
+        tmdb("/search/movie", { query: f.q, page: bPage, include_adult: false, primary_release_year: f.y }),
+        bPage === 1 ? tmdb("/search/person", { query: f.q, include_adult: false }).catch(() => null) : null
+      ]);
+      d = dd;
+      const keep = m => (!f.g || (m.genre_ids || []).includes(+f.g)) && (!f.d || f.y || (+year(m.release_date) >= +f.d && +year(m.release_date) <= +f.d + 9)) && (!f.r || m.vote_average >= +f.r) && (!f.y || year(m.release_date) === String(f.y));
+      let works = [], person = null;
+      if (who) {
+        const qn = f.q.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+        const nm = p => (p.name || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+        const people = (who.results || []).filter(p => p.popularity > 0.6 && (nm(p) === qn || (qn.length > 3 && nm(p).includes(qn)) || (qn.includes(" ") && qn.split(" ").every(w => nm(p).includes(w)))));
+        person = people.sort((a, b) => (nm(b) === qn) - (nm(a) === qn) || b.popularity - a.popularity)[0] || null;
+        $("#searchPeople").innerHTML = people.length ? `<div class="cast speople">${people.slice(0, 8).map(p => `<button class="person" data-person="${p.id}"><div class="ph">${p.profile_path ? `<img src="${esc(IMG(p.profile_path, "w185"))}" alt="" loading="lazy">` : `<span class="initial">${esc((p.name || "?")[0])}</span>`}</div><div class="t"><b>${esc(p.name)}</b><small>${esc(p.known_for_department || "")}</small></div></button>`).join("")}</div>` : "";
+        if (person) {
+          const c = await tmdb(`/person/${person.id}/movie_credits`).catch(() => null);
+          const seen = new Set();
+          works = [...(c?.cast || []), ...(c?.crew || []).filter(x => ["Director", "Writer", "Screenplay", "Creator", "Executive Producer", "Producer", "Original Music Composer"].includes(x.job))]
+            .filter(m => m.poster_path && !seen.has(m.id) && seen.add(m.id) && keep(m))
+            .sort((a, b) => (b.vote_count || 0) * 0 + (b.popularity || 0) - (a.popularity || 0));
+        }
+      } else if (bPage === 1) $("#searchPeople").innerHTML = "";
+      const ids = new Set(works.map(m => m.id));
+      list = advClient([...works, ...d.results.filter(m => keep(m) && !ids.has(m.id))], true);
+      $("#browseTitle").textContent = person ? person.name : "Search results";
+      $("#count").innerHTML = person
+        ? `<span>${fmtNum(works.length)}</span> movies with ${esc(person.name)}${d.total_results ? ` · plus ${fmtNum(d.total_results)} titles matching “${esc(f.q)}”` : ""}`
+        : `<span>${fmtNum(d.total_results)}</span> results for “${esc(f.q)}”${list.length < d.results.length ? " (filters applied)" : ""}`;
     } else {
       const p = { sort_by: f.s, include_adult: false, include_video: false, page: bPage, with_genres: f.g };
       let minVotes = 0;
@@ -265,6 +289,7 @@ async function browse(reset) {
       if (f.s === "title.asc") minVotes = Math.max(minVotes, 50);
       if (minVotes) p["vote_count.gte"] = minVotes;
       applyAdv(p, f);
+      $("#searchPeople").innerHTML = "";
       d = await tmdb("/discover/movie", p);
       list = advClient(d.results, false);
       const gn = f.g ? gName(+f.g) + " " : "", when = f.y || (f.d ? f.d + "s" : "");

@@ -527,3 +527,5 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .sister:hover{color:var(--y)!important}
 .sisterf{color:var(--y)}
 @media(max-width:900px){.links .sister{display:none}}
+
+.speople{margin:4px 0 18px}
