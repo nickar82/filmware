@@ -572,3 +572,5 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .slide .in{box-sizing:border-box;width:100%;max-width:none;grid-template-columns:auto minmax(0,620px);padding-left:max(clamp(64px,6vw,96px),calc((100% - 1280px)/2));padding-right:max(clamp(64px,6vw,96px),calc((100% - 1280px)/2))}
 @media(max-width:700px){.slide .in{grid-template-columns:1fr;padding-left:56px;padding-right:56px}}
 .slide .in{justify-content:start}
+/* the hero only scrolls sideways; a zoomed background can never make it scroll up and down */
+.rail{overflow-y:hidden;overscroll-behavior-x:contain}.slide{overflow:hidden}
