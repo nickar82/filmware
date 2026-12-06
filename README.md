@@ -54,3 +54,10 @@ Until `AUTH.FIREBASE.apiKey` is filled, the Sign in button doesn't show.
 How sync works: one private document per person (`users/<their id>`) holds this site's saved lists and Pro. When two devices
 changed things, the changes are merged item by item. Signing out keeps the copy in that browser. "Delete account" removes
 the account and the synced copy.
+
+## SEO (Google)
+- Home page: title, description, share picture (`assets/og.jpg`), structured data, `robots.txt` and `sitemap.xml`.
+- `tools/seo-build.mjs` builds one real page per popular title (about 1,000) under `/movie/`,
+  each with its own title, description, picture and structured data, which then opens the normal app on that title.
+- `.github/workflows/seo.yml` runs it every Monday (or: repo → Actions → "SEO pages" → Run workflow) and updates `sitemap.xml`.
+- Submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.
