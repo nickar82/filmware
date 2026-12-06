@@ -21,13 +21,14 @@
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/2b3RNXF7ca9bgX8FrjRBYfLnNQC.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"The Handmaiden","description":"1930s Korea, in the period of Japanese occupation, a new girl, Sook-hee, is hired as a handmaiden to a Japanese heiress, Hideko, who lives a secluded life on a large countryside estate with her domineering Uncle Kouzuki. But the maid has a secret. She is a pickpocket recruited by a swindler posing…","image":"https://image.tmdb.org/t/p/w500/dLlH4aNHdnmf62umnInL8xPlPzw.jpg","datePublished":"2016-06-01","genre":["Thriller","Drama","Romance"],"actor":[{"@type":"Person","name":"Kim Min-hee"},{"@type":"Person","name":"Kim Tae-ri"},{"@type":"Person","name":"Ha Jung-woo"},{"@type":"Person","name":"Cho Jin-woong"},{"@type":"Person","name":"Kim Hae-sook"},{"@type":"Person","name":"Moon So-ri"}],"director":[{"@type":"Person","name":"Park Chan-wook"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.2,"bestRating":10,"worstRating":0,"ratingCount":4626}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/290098");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -73,6 +74,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -97,6 +107,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -171,8 +182,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

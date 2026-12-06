@@ -19,15 +19,16 @@
 <meta name="twitter:title" content="Guardians of the Galaxy (2014): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Guardians of the Galaxy (2014): Light years from Earth, 26 years after being abducted, Peter Quill finds himself the prime target of a manhunt after…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/uLtVbjvS1O7gXL8lUOwsFOH4man.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Guardians of the Galaxy","description":"Light years from Earth, 26 years after being abducted, Peter Quill finds himself the prime target of a manhunt after discovering an orb wanted by Ronan the Accuser.","image":"https://image.tmdb.org/t/p/w500/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg","datePublished":"2014-07-30","genre":["Action","Science Fiction","Adventure"],"actor":[{"@type":"Person","name":"Chris Pratt"},{"@type":"Person","name":"Zoe Saldaña"},{"@type":"Person","name":"Dave Bautista"},{"@type":"Person","name":"Vin Diesel"},{"@type":"Person","name":"Bradley Cooper"},{"@type":"Person","name":"Lee Pace"}],"director":[{"@type":"Person","name":"James Gunn"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.9,"bestRating":10,"worstRating":0,"ratingCount":30776}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Guardians of the Galaxy","description":"Light years from Earth, 26 years after being abducted, Peter Quill finds himself the prime target of a manhunt after discovering an orb wanted by Ronan the Accuser.","image":"https://image.tmdb.org/t/p/w500/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg","datePublished":"2014-07-30","genre":["Action","Science Fiction","Adventure"],"actor":[{"@type":"Person","name":"Chris Pratt"},{"@type":"Person","name":"Zoe Saldaña"},{"@type":"Person","name":"Dave Bautista"},{"@type":"Person","name":"Vin Diesel"},{"@type":"Person","name":"Bradley Cooper"},{"@type":"Person","name":"Lee Pace"}],"director":[{"@type":"Person","name":"James Gunn"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.9,"bestRating":10,"worstRating":0,"ratingCount":30780}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/118340");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -73,6 +74,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -97,6 +107,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -171,8 +182,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>

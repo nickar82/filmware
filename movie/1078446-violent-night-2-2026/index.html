@@ -21,13 +21,14 @@
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/1YOXsFT9UUZxs1R5j6RGjueI3G6.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Violent Night 2","description":"When Santa forgets the true meaning of Christmas, he finds himself in the heart of a lively mall community in desperate need of his help. Sapped of his magic, he’ll need another way to take on the goons threatening the mall, and time is running out. Santa has to rediscover his faith in goodness…","image":"https://image.tmdb.org/t/p/w500/t0zYMWVgI04TaPfKRmsDWzHkwJ2.jpg","datePublished":"2026-12-02","genre":["Action","Comedy"],"actor":[{"@type":"Person","name":"David Harbour"},{"@type":"Person","name":"Kristen Bell"},{"@type":"Person","name":"Daniela Melchior"},{"@type":"Person","name":"Jared Harris"},{"@type":"Person","name":"Joe Pantoliano"},{"@type":"Person","name":"Maxwell Jacob Friedman"}],"director":[{"@type":"Person","name":"Tommy Wirkola"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":6.8,"bestRating":10,"worstRating":0,"ratingCount":40}}</script>
 <!--/seo-->
+<meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=14">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/1078446");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -73,6 +74,15 @@
     </div>
   </section>
 
+  <section class="band dark2" id="otd" hidden>
+    <div class="wrap">
+      <h2>On this day</h2>
+      <p class="mut" id="otdLead"></p>
+      <div class="row" id="otdRow"></div>
+      <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
   <div class="adband" data-ad="home"></div>
 
   <section class="band dark2" id="genres">
@@ -97,6 +107,7 @@
       </div>
       <div class="advbar"><button class="chip" id="moreFilters" aria-pressed="false">More filters</button></div>
       <div id="advPanel" class="advpanel" hidden></div>
+      <div id="searchPeople"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
       <div class="more"><button class="btn" id="loadMore" hidden>Load more</button></div>
@@ -128,7 +139,7 @@
 <p class="mut">2026 · 1h 50m · Action, Comedy · 6.8/10 on TMDB</p>
 <p>When Santa forgets the true meaning of Christmas, he finds himself in the heart of a lively mall community in desperate need of his help. Sapped of his magic, he’ll need another way to take on the goons threatening the mall, and time is running out. Santa has to rediscover his faith in goodness and call in some last-minute reinforcements from the one person no baddie wants to tangle with: Mrs. Claus.</p>
 <p><b>Directed by:</b> Tommy Wirkola</p>
-<h2>Cast</h2><ul><li>David Harbour</li><li>Kristen Bell</li><li>Daniela Melchior</li><li>Jared Harris</li><li>Joe Pantoliano</li><li>Maxwell Jacob Friedman</li><li>Andrew Bachelor</li><li>Maggie Robertson</li><li>David Lawrence Brown</li><li>Sarah Luby</li></ul>
+<h2>Cast</h2><ul><li>David Harbour</li><li>Kristen Bell</li><li>Daniela Melchior</li><li>Jared Harris</li><li>Joe Pantoliano</li><li>Maxwell Jacob Friedman</li><li>Andrew Bachelor</li><li>Maggie Robertson</li><li>Ashton Cressman</li><li>Sarah Luby</li></ul>
 <p><a class="btn" href="/#movie/1078446">Open Violent Night 2 on Flickhoney</a></p></div></div></div></main>
 
 <div class="wrap adwrap"><div class="adband" data-ad="footer"></div></div>
@@ -171,8 +182,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/account.js?v=2"></script>
+<script src="js/config.js?v=11"></script>
+<script src="js/app.js?v=14"></script>
+<script src="js/account.js?v=3"></script>
 </body>
 </html>
