@@ -172,8 +172,29 @@ async function loadHero() {
 
 /* ---------- discover ---------- */
 let spinSrc = "pop";
+/* fake slot-machine spin: flicks through posters already on the page, slowing down, then lands on the pick */
+function spinReel(box) {
+  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
+  const srcs = [...new Set([...document.querySelectorAll("#grid .poster img, .row .poster img, .card .poster img")]
+    .map(i => i.currentSrc || i.src).filter(s => s && !s.startsWith("data:")))].sort(() => Math.random() - .5).slice(0, 16);
+  if (srcs.length < 4) return Promise.resolve();
+  srcs.forEach(s => { new Image().src = s; });
+  box.classList.remove("landed"); box.classList.add("spinning");
+  box.innerHTML = `<div class="reel"><div class="poster"><img alt=""></div></div><div><p class="small" style="margin:0">Spinning…</p><h3 class="reel-t">?</h3><div class="reel-bar"><i></i></div></div>`;
+  const img = box.querySelector(".reel img"), fr = img.parentElement, t = box.querySelector(".reel-t");
+  return (async () => {
+    let d = 55;
+    for (let i = 0; i < srcs.length; i++) {
+      img.src = srcs[i]; fr.classList.remove("tick"); void fr.offsetWidth; fr.classList.add("tick");
+      t.textContent = "?".repeat(1 + (i % 3));
+      await new Promise(r => setTimeout(r, d)); d = Math.min(d * 1.17, 340);
+    }
+    box.classList.remove("spinning"); box.classList.add("landed");
+  })();
+}
 async function spin() {
   const box = $("#spin"), src = isPro() ? spinSrc : "pop";
+  const reel = spinReel(box);
   const sel = `<label class="spinsrc">Pick from <select id="spinSrc"><option value="pop" ${src === "pop" ? "selected" : ""}>Popular movies</option><option value="to" ${src === "to" ? "selected" : ""}>My To-watch list${isPro() ? "" : " (Pro)"}</option><option value="svc" ${src === "svc" ? "selected" : ""}>On my services${isPro() ? "" : " (Pro)"}</option></select></label>`;
   try {
     let m;
@@ -194,8 +215,9 @@ async function spin() {
       m = d.results[rnd(d.results.length)];
     }
     remember(m);
+    await reel;
     box.innerHTML = `<a class="card" href="#movie/${m.id}" data-mid="${m.id}"><div class="poster">${m.poster_path ? `<img src="${esc(IMG(m.poster_path))}" alt="">` : `<div class="noimg">${esc(m.title)}</div>`}</div></a><div><p class="small" style="margin:0">Tonight's pick</p><h3>${esc(m.title)}</h3><span class="mut">${year(m.release_date)}${m.vote_average ? ` · ★ ${m.vote_average.toFixed(1)}` : ""}</span><div class="acts"><button class="btn" id="spinAgain">Spin again</button><a class="btn ghost" href="#movie/${m.id}">Open page</a><button class="btn ghost" data-act="to" data-id="${m.id}" aria-pressed="${pressed(String(m.id), "to")}">${ICON.to}To watch</button></div>${sel}</div>`;
-  } catch (e) { box.innerHTML = `<div class="spin-empty">${e && e.msg ? `<p class="mut">${esc(e.msg)}</p>` : errBox(e)}${sel}<div class="acts"><button class="btn" id="spinAgain">Spin again</button></div></div>`; }
+  } catch (e) { await reel; box.innerHTML = `<div class="spin-empty">${e && e.msg ? `<p class="mut">${esc(e.msg)}</p>` : errBox(e)}${sel}<div class="acts"><button class="btn" id="spinAgain">Spin again</button></div></div>`; }
   const sl = $("#spinSrc"); if (sl) sl.onchange = () => { if (sl.value !== "pop" && !isPro()) { sl.value = "pop"; return openPro("Smart spin is part of Flickhoney Pro."); } spinSrc = sl.value; spin(); };
   const ag = $("#spinAgain"); if (ag) ag.onclick = spin;
 }
