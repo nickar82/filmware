@@ -558,3 +558,12 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .dykline{margin:0 0 16px;padding:12px 16px;border-left:4px solid var(--y);background:rgba(255,255,255,.04);border-radius:0 10px 10px 0}
 .dykline a{color:var(--y)}.dykq{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:12px;margin-right:6px}
 .dyk ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}.dyk li{line-height:1.5}.dyk b{color:var(--y)}
+
+/* Top of the month */
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mchips{display:flex;gap:6px;flex-wrap:wrap}
+.mchip{background:transparent;border:1px solid rgba(255,255,255,.22);color:inherit;border-radius:999px;padding:5px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.mchip[aria-pressed="true"]{background:#ffd400;color:#111;border-color:#ffd400;font-weight:700}
+.rankno{position:absolute;left:6px;top:6px;z-index:2;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:#ffd400;color:#111;font-weight:800;display:grid;place-items:center;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.rankno.r1{background:#fff;font-size:1.1rem}
+.mmore{margin-top:10px}

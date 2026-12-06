@@ -1481,6 +1481,29 @@ const otdKey = () => { const d = new Date(); return `${pad(d.getMonth() + 1)}-${
 const otdDate = x => x.release_date || x.first_air_date || x.released || "";
 const yearsAgo = x => THIS_YEAR - +otdDate(x).slice(0, 4);
 const ago = n => n === 1 ? "1 year ago" : `${n} years ago`;
+const MONTHLY_RENDER = items => {
+  $("#mRow").innerHTML = items.slice(0, 20).map((e, i) => card(e.item).replace('<div class="poster">', `<div class="poster"><span class="rankno${i ? "" : " r1"}">${i + 1}</span>`)
+    .replace('<span class="yr">', `<span class="yr">${e.best === 1 ? "Was #1" : "Best #" + e.best} · `)).join("");
+};
+/* ---------- Top of the month (data/charts, built daily by tools/charts.mjs) ---------- */
+const monthName = m => new Date(m + "-15T12:00:00Z").toLocaleString("en", { month: "long", year: "numeric", timeZone: "UTC" });
+async function loadMonthly(pick) {
+  const sec = $("#monthly"); if (!sec) return;
+  try {
+    const idx = await fetch("data/charts/index.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null);
+    const months = (idx?.months || []).slice(0, 6); if (!months.length) return;
+    const m = pick || months[0], c = await fetch(`data/charts/${m}.json`, { cache: "no-cache" }).then(r => r.json());
+    const items = c.items || []; if (!items.length) return;
+    const live = m === months[0] && m === new Date().toISOString().slice(0, 7);
+    $("#mMonths").innerHTML = months.map(x => `<button class="mchip" data-month="${x}" aria-pressed="${x === m}">${x === months[0] && live ? "This month" : esc(monthName(x).split(" ")[0])}</button>`).join("");
+    $("#mTitle").textContent = `Top of ${monthName(m)}`;
+    $("#mLead").textContent = live ? `The most popular right now, added up over ${c.days.length === 1 ? "today so far" : `the ${c.days.length} days of the month so far`}. Updated every day.` : `The most popular over the whole month (${c.days.length} days).`;
+    MONTHLY_RENDER(items, live);
+    sec.hidden = false;
+  } catch (e) { console.warn("monthly", e); }
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-month]"); if (b) loadMonthly(b.dataset.month); });
+
 async function loadOTD() {
   const sec = $("#otd"); if (!sec) return;
   try {
@@ -1549,7 +1572,7 @@ async function start() {
   try { GENRES = (await tmdb("/genre/movie/list")).genres; } catch (e) { console.warn("TMDB", e); }
   $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   renderAdv();
-  loadHero(); spin(); loadOTD(); loadMood(); loadGenreChips(); browse(true);
+  loadHero(); spin(); loadOTD(); loadMonthly(); loadMood(); loadGenreChips(); browse(true);
   if (!started) { started = true; route(); }
 }
 start();
