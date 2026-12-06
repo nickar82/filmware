@@ -143,7 +143,7 @@ const css = `.acctbtn{display:inline-flex;align-items:center;gap:8px;min-height:
 .acctbtn:hover{border-color:var(--y)}.acctbtn .av{width:32px;height:32px;border-radius:50%;background:var(--y);color:#000;display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}
 .acctbtn .av img{width:100%;height:100%;object-fit:cover}.acctbtn.out{padding:0 16px}.acctbtn.out .av{display:none}
 .acctbtn .dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;margin-left:-2px}.acctbtn .dot.syncing{background:var(--y)}.acctbtn .dot.error,.acctbtn .dot.full{background:#ff5d5d}
-@media(max-width:700px){.acctbtn .nm{display:none}.acctbtn{padding:0 6px}.acctbtn.out{padding:0 12px}}
+@media(max-width:700px){.acctbtn .nm{display:none}.acctbtn{padding:0 6px}.acctbtn.out{padding:0 14px}.acctbtn.out .nm{display:inline;white-space:nowrap}}
 .acctbox{max-width:440px}.acctbox h2{margin-bottom:6px}.provs2{display:grid;gap:10px;margin:18px 0}
 .pbtn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;border-radius:12px;border:1px solid #ffffff22;font-weight:700;font-size:16px;cursor:pointer;background:var(--pb);color:var(--pc)}
 .pbtn:hover{filter:brightness(1.08);outline:2px solid var(--y)}.acctme{display:flex;gap:14px;align-items:center;margin:10px 0 16px}
