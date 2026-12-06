@@ -149,7 +149,7 @@ const css = `.acctbtn{display:inline-flex;align-items:center;gap:8px;min-height:
 .pbtn:hover{filter:brightness(1.08);outline:2px solid var(--y)}.acctme{display:flex;gap:14px;align-items:center;margin:10px 0 16px}
 .acctme .av{width:56px;height:56px;border-radius:50%;background:var(--y);color:#000;display:grid;place-items:center;font:800 24px Inter,sans-serif;overflow:hidden;flex:none}.acctme .av img{width:100%;height:100%;object-fit:cover}
 .acctme b{display:block;font-size:18px}.acctme span{color:var(--mut);font-size:14px}.acctacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.accterr{color:#ff8a8a;font-size:14px;min-height:1em}.acctbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--y);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 30px #000a}`;
+.acctnews{margin-top:14px;font-weight:700}.accterr{color:#ff8a8a;font-size:14px;min-height:1em}.acctbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--y);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 30px #000a}`;
 document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
 const btn = document.createElement("button");
 btn.className = "acctbtn out"; btn.id = "acctBtn"; btn.type = "button";
@@ -183,9 +183,11 @@ function render() {
       <div class="acctme"><span class="av">${avatar(user)}</span><div><b>${esc(user.displayName || "Signed in")}</b><span>${esc(user.email || "")}</span></div></div>
       <p class="mut">${esc(st)}. Your lists, diary, settings and Pro follow you on every device where you sign in to ${esc(NAME)}.</p>
       ${needsRefresh ? `<p><button type="button" class="btn" data-acct="reload">Show changes from your other devices</button></p>` : ""}
+      ${NEWS.FORM_URL && user.email ? newsHTML() : ""}
       <div class="acctacts"><button type="button" class="btn ghost" data-acct="sync">Sync now</button><button type="button" class="btn ghost" data-acct="out">Sign out</button><button type="button" class="btn ghost danger" data-acct="del">Delete account</button></div>
       <p class="accterr" id="acctErr">${esc(msg)}</p>`;
   }
+  const nb = $("#acctNews"); if (nb) nb.onchange = () => newsToggle(nb.checked);
   box.onclick = e => {
     const p = e.target.closest("[data-prov]"); if (p) signIn(p.dataset.prov);
     const a = e.target.closest("[data-acct]"); if (!a) return;
@@ -194,6 +196,29 @@ function render() {
     if (a.dataset.acct === "reload") location.reload();
     if (a.dataset.acct === "del") { if (a.dataset.sure) deleteAll(); else { a.dataset.sure = 1; a.textContent = "Click again: deletes your account and synced data (this browser keeps its copy)"; } }
   };
+}
+/* ---------- newsletter (opt-in, only for signed-in people) ---------- */
+// Brevo sign-up form for this site's list; Brevo sends a confirmation email (double opt-in) and handles unsubscribing.
+const NEWS = C.NEWS || {};
+const newsKey = () => `${SITE}.news.${user.uid}`;
+function newsHTML() {
+  const st = localStorage.getItem(newsKey()) || "";
+  return `<label class="tog acctnews"><input type="checkbox" id="acctNews" ${st ? "checked" : ""}> ${esc(NEWS.LABEL || `Email me the weekly ${NAME} newsletter`)}</label>
+    <p class="small" id="acctNewsMsg">${st === "pending" ? "Almost done: open the email we sent you and confirm." : st ? `Subscribed as ${esc(user.email)}. To stop, use “Unsubscribe” at the bottom of any newsletter.` : "Trending picks and new releases, once a week. No spam, unsubscribe any time."}</p>`;
+}
+async function newsToggle(on) {
+  const msg = $("#acctNewsMsg");
+  if (!on) {
+    try { rawRemove.call(localStorage, newsKey()); } catch {}
+    msg.textContent = "To stop the emails, press “Unsubscribe” at the bottom of any newsletter (that's what removes you from the list)."; return;
+  }
+  msg.textContent = "Subscribing…";
+  try {
+    const fd = new FormData(); fd.append("EMAIL", user.email); fd.append("email_address_check", ""); fd.append("locale", "en");
+    await fetch(NEWS.FORM_URL, { method: "POST", mode: "no-cors", body: fd });
+    try { rawSet.call(localStorage, newsKey(), "pending"); } catch {}
+    msg.textContent = `Almost done: we sent a confirmation email to ${user.email}. Open it and press the button to start receiving the newsletter.`;
+  } catch { msg.textContent = "Couldn't subscribe right now. Please try again."; const nb = $("#acctNews"); if (nb) nb.checked = false; }
 }
 function showRefreshBar() {
   if ($("#acctBar") || !needsRefresh) return;

@@ -1,0 +1,30 @@
+# Every Friday evening (Greek time): build this week's newsletter and send it with Brevo
+name: Newsletter
+on:
+  schedule:
+    - cron: "7 16 * * 5"
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Only build the preview (don't send)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and send
+        run: node tools/newsletter.mjs ${{ inputs.preview && '--preview' || '' }}
+        env:
+          BREVO_KEY: ${{ secrets.BREVO_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: newsletter-preview
+          path: newsletter-preview.html

@@ -62,5 +62,15 @@ window.HONEY_SITE = {
       appId: "1:274114695410:web:5270af4647df057ca7c06b"
     },
     PROVIDERS: ["google"]           // add "facebook", "microsoft", "apple", "github", "twitter" once switched on in Firebase
+  },
+  // Weekly newsletter (Brevo) for signed-in people who tick the box in their account window.
+  // FORM_URL: Brevo → Contacts → Forms → this site's form → Share → the form's action URL (…sibforms.com/serve/…)
+  // LIST_ID: the number of this site's Brevo list. Sending runs from .github/workflows/newsletter.yml (needs the BREVO_KEY secret).
+  NEWS: {
+    FORM_URL: "",
+    LIST_ID: 0,
+    SENDER_EMAIL: "news@flickhoney.com",
+    SENDER_NAME: "Flickhoney",
+    LABEL: "Email me the weekly Flickhoney newsletter"
   }
 };
