@@ -180,8 +180,8 @@ function spinReel(box) {
   if (srcs.length < 4) return Promise.resolve();
   srcs.forEach(s => { new Image().src = s; });
   box.classList.remove("landed"); box.classList.add("spinning");
-  box.innerHTML = `<div class="reel"><div class="poster"><img alt=""></div></div><div><p class="small" style="margin:0">Spinning…</p><h3 class="reel-t">?</h3><div class="reel-bar"><i></i></div></div>`;
-  const img = box.querySelector(".reel img"), fr = img.parentElement, t = box.querySelector(".reel-t");
+  box.innerHTML = `<div class="spinreel"><div class="poster"><img alt=""></div></div><div><p class="small" style="margin:0">Spinning…</p><h3 class="reel-t">?</h3><div class="reel-bar"><i></i></div></div>`;
+  const img = box.querySelector(".spinreel img"), fr = img.parentElement, t = box.querySelector(".reel-t");
   return (async () => {
     let d = 55;
     for (let i = 0; i < srcs.length; i++) {
