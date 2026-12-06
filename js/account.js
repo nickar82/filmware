@@ -236,10 +236,20 @@ async function boot() {
   try { await fb.auth.getRedirectResult(fb.au); } catch {}
   fb.auth.onAuthStateChanged(fb.au, u => {
     const was = user; user = u;
+    ownerCheck(u);
     try { u ? rawSet.call(localStorage, HINT, "1") : rawRemove.call(localStorage, HINT); } catch {}
     paintBtn(); if (!modal.hidden) render();
     if (u && !was) { if (!modal.hidden) modal.hidden = true; sync(true).then(() => { showRefreshBar(); if (!sessionStorage.getItem(`${SITE}.sync.welcomed`)) { sessionStorage.setItem(`${SITE}.sync.welcomed`, "1"); toast(`Signed in. ${NAME} is synced.`); } }); }
   });
+}
+// the site owner (by a scrambled Google account ID in config.js OWNERS) gets Pro without a key
+async function ownerCheck(u) {
+  const ids = C.OWNERS || []; let ok = false;
+  if (u && ids.length && crypto?.subtle) for (const pd of u.providerData || []) {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pd.providerId + ":" + pd.uid)))].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (ids.includes(h)) ok = true;
+  }
+  dispatchEvent(new CustomEvent("honey:owner", { detail: ok }));
 }
 let booted = false;
 const bootOnce = () => { if (!booted) { booted = true; boot().catch(e => console.warn("Sign-in unavailable", e)); } };

@@ -847,6 +847,7 @@ function fillAds(all) { $$(all ? "[data-ad]" : "[data-ad]:not([data-filled])").f
 const PRO = Object.assign({ PRICE_MONTHLY: "$1.99", PRICE_YEARLY: "$19.90", PRICE_LIFETIME: "$39.99", MONTHLY_URL: "", YEARLY_URL: "", LIFETIME_URL: "", STORE_ID: "", PRODUCT_IDS: [], LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses" }, cfg.PRO || {});
 let lic = store.get(LKEY, null);
 function isPro() { return !!(lic && lic.ok); }
+// owner mode: switched on and off by the owner's sign-in (js/account.js)
 async function licCall(action, params) {
   const r = await fetch(`${PRO.LICENSE_API.replace(/\/$/, "")}/${action}`, { method: "POST", headers: { Accept: "application/json" }, body: new URLSearchParams(params) });
   return r.json().catch(() => ({}));
@@ -862,6 +863,7 @@ async function activatePro(key) {
   store.set(LKEY, lic); applyPro();
 }
 async function revalidatePro(force) {
+  if (lic && lic.owner) return; // owner: Pro without a key
   if (!lic || (!force && Date.now() - lic.checked < 3 * 864e5)) return;
   try {
     const j = await licCall("validate", { license_key: lic.key, instance_id: lic.instance || "" });
@@ -874,6 +876,10 @@ async function removePro() {
   if (lic?.instance) { try { await licCall("deactivate", { license_key: lic.key, instance_id: lic.instance }); } catch {} }
   lic = null; store.set(LKEY, null); applyPro(); renderProModal(); toast("Pro removed from this browser");
 }
+addEventListener("honey:owner", e => {
+  if (e.detail && !(lic && lic.ok && !lic.owner)) { lic = { owner: true, ok: true, plan: "Owner", checked: Date.now() }; store.set(LKEY, lic); applyPro(); }
+  else if (!e.detail && lic && lic.owner) { lic = null; store.set(LKEY, null); applyPro(); }
+});
 function applyPro() {
   const p = isPro();
   document.body.classList.toggle("is-pro", p);
@@ -905,7 +911,7 @@ function renderProModal(reason) {
   const perMonth = (parseFloat(String(PRO.PRICE_YEARLY).replace(/[^\d.]/g, "")) / 12).toFixed(2);
   box.innerHTML = `<button class="x" data-close aria-label="Close">✕</button>
     <div class="prohead"><svg class="mark big" aria-hidden="true"><use href="#reel"/></svg><div><h2 id="proTitle">Flickhoney <b>Pro</b></h2>${reason ? `<p class="mut">${esc(reason)}</p>` : `<p class="mut">More honey, no ads.</p>`}</div></div>
-    ${p ? `<div class="prook">${ICON.check}<div><b>You're Pro. Thank you!</b><span>${esc(lic.plan || "Flickhoney Pro")}${lic.email ? " · " + esc(lic.email) : ""} · key ending ${esc(lic.key.slice(-4))}</span></div></div>` : ""}
+    ${p ? `<div class="prook">${ICON.check}<div><b>You're Pro. Thank you!</b><span>${lic.owner ? "Owner mode (signed in as the site owner)" : `${esc(lic.plan || "Flickhoney Pro")}${lic.email ? " · " + esc(lic.email) : ""} · key ending ${esc(String(lic.key).slice(-4))}`}</span></div></div>` : ""}
     <ul class="feats">${FEATURES.map(([t, d]) => `<li>${ICON.check}<div><b>${t}</b><span>${d}</span></div></li>`).join("")}<li class="soon"><span class="soontag">Coming later</span><div><b>Sync across devices and streaming alerts</b><span>Get told when a movie on your To-watch list arrives on a streaming service in your country.</span></div></li></ul>
     ${p ? `<div class="proacts"><button class="btn ghost" id="proCheck">Check subscription</button><button class="btn ghost danger" id="proRemove">Remove Pro from this browser</button></div>` : `
     <div class="plans">${plan("Monthly", PRO.PRICE_MONTHLY, "month", PRO.MONTHLY_URL, "Cancel any time.", false)}${plan("Yearly", PRO.PRICE_YEARLY, "year", PRO.YEARLY_URL, `About $${perMonth} a month.`, true)}${PRO.PRICE_LIFETIME ? plan("Lifetime", PRO.PRICE_LIFETIME, "once", PRO.LIFETIME_URL, "Pay once, Pro forever.", false) : ""}</div>
