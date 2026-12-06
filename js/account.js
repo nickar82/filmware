@@ -124,7 +124,7 @@ async function signIn(p) {
     const prov = p === "google" ? new auth.GoogleAuthProvider() : p === "facebook" ? new auth.FacebookAuthProvider() : p === "github" ? new auth.GithubAuthProvider() : p === "twitter" ? new auth.TwitterAuthProvider() : new auth.OAuthProvider(p === "apple" ? "apple.com" : "microsoft.com");
     if (p === "google") prov.setCustomParameters({ prompt: "select_account" });
     if (p === "apple") { prov.addScope("email"); prov.addScope("name"); }
-    try { await auth.signInWithPopup(fb.au, prov); }
+    try { await auth.signInWithPopup(fb.au, prov); window.honeyTrack?.("login", { method: p }); }
     catch (e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || "")) await auth.signInWithRedirect(fb.au, prov); else throw e; }
   } catch (e) {
     const c = e.code || "";
@@ -198,7 +198,8 @@ function render() {
   };
 }
 /* ---------- newsletter (opt-in, only for signed-in people) ---------- */
-// Brevo sign-up form for this site's list; Brevo sends a confirmation email (double opt-in) and handles unsubscribing.
+// Brevo sign-up form for this site's list; Brevo handles unsubscribing. Set NEWS.CONFIRM: true once the
+// Brevo form sends a confirmation email (double opt-in), so the message tells people to confirm.
 const NEWS = C.NEWS || {};
 const newsKey = () => `${SITE}.news.${user.uid}`;
 function newsHTML() {
@@ -216,8 +217,9 @@ async function newsToggle(on) {
   try {
     const fd = new FormData(); fd.append("EMAIL", user.email); fd.append("email_address_check", ""); fd.append("locale", "en");
     await fetch(NEWS.FORM_URL, { method: "POST", mode: "no-cors", body: fd });
-    try { rawSet.call(localStorage, newsKey(), "pending"); } catch {}
-    msg.textContent = `Almost done: we sent a confirmation email to ${user.email}. Open it and press the button to start receiving the newsletter.`;
+    try { rawSet.call(localStorage, newsKey(), NEWS.CONFIRM ? "pending" : "yes"); } catch {}
+    msg.textContent = NEWS.CONFIRM ? `Almost done: we sent a confirmation email to ${user.email}. Open it and press the button to start receiving the newsletter.` : `You're subscribed as ${user.email}. The newsletter arrives once a week. To stop, use “Unsubscribe” at the bottom of any newsletter.`;
+    window.honeyTrack?.("newsletter_signup");
   } catch { msg.textContent = "Couldn't subscribe right now. Please try again."; const nb = $("#acctNews"); if (nb) nb.checked = false; }
 }
 function showRefreshBar() {
