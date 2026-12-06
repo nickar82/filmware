@@ -531,7 +531,8 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .speople{margin:4px 0 18px}
 
 /* ===== fake spin animation ===== */
-.spin .reel .poster{overflow:hidden;border-radius:10px;aspect-ratio:2/3;background:#000;box-shadow:0 0 0 2px var(--y),0 0 24px rgba(0,0,0,.5)}
+.spin .reel{width:100%;justify-self:stretch}
+.spin .reel .poster{width:100%;overflow:hidden;border-radius:10px;aspect-ratio:2/3;background:#000;box-shadow:0 0 0 2px var(--y),0 0 24px rgba(0,0,0,.5)}
 .spin .reel .poster img{width:100%;height:100%;object-fit:cover;display:block}
 .spin .reel .poster.tick img{animation:reelTick .14s ease-out}
 .spin.spinning .reel-t{letter-spacing:.2em;opacity:.6}
