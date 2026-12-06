@@ -138,21 +138,13 @@
   <form class="mbox setbox" id="settingsForm">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
     <h2 id="setTitle">Settings</h2>
-    <p class="mut" id="setIntro">Flickhoney needs a free TMDB key to load movies.</p>
-    <label>TMDB API key or read access token
-      <input id="sTmdb" type="password" autocomplete="off" required placeholder="Paste your TMDB key">
-    </label>
-    <p class="small">Free at themoviedb.org → Settings → API.</p>
-    <label>OMDb API key (optional, adds IMDb, Rotten Tomatoes and Metacritic)
-      <input id="sOmdb" type="password" autocomplete="off" placeholder="Paste your OMDb key">
-    </label>
-    <p class="small">Free at omdbapi.com/apikey.aspx (1,000 lookups a day).</p>
+    <p class="mut" id="setIntro">Choose how Flickhoney works for you.</p>
     <label>Country for "where to watch"
       <select id="sCountry"></select>
     </label>
     <div id="proSettings" class="prosettings"></div>
     <p class="err" id="setErr" hidden></p>
-    <button class="btn" type="submit">Save and load movies</button>
+    <button class="btn" type="submit">Save</button>
   </form>
 </div>
 
@@ -171,7 +163,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=7"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/app.js?v=8"></script>
 <script src="js/account.js?v=2"></script>
 </body>
 </html>

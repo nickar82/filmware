@@ -13,7 +13,7 @@ for (const [o, n] of [["filmware.settings.v1", SKEY], ["filmware.db.v1", DBKEY]]
 const base = window.FLICKHONEY_CONFIG || window.FILMWARE_CONFIG || {};
 const cfg = Object.assign({ TMDB_KEY: "", OMDB_KEY: "", COUNTRY: "GR", LANGUAGE: "en-US" }, base);
 const saved = store.get(SKEY, {});
-for (const k of ["TMDB_KEY", "OMDB_KEY", "COUNTRY"]) if (saved[k]) cfg[k] = saved[k];
+if (saved.COUNTRY) cfg.COUNTRY = saved.COUNTRY; // API keys come only from js/config.js
 
 const COUNTRIES = { GR: "Greece", CY: "Cyprus", BG: "Bulgaria", US: "United States", GB: "United Kingdom", DE: "Germany", FR: "France", IT: "Italy", ES: "Spain", NL: "Netherlands", BE: "Belgium", AT: "Austria", SE: "Sweden", NO: "Norway", DK: "Denmark", FI: "Finland", PL: "Poland", RO: "Romania", PT: "Portugal", IE: "Ireland", TR: "Türkiye", CA: "Canada", AU: "Australia", BR: "Brazil", MX: "Mexico", JP: "Japan", IN: "India" };
 
@@ -137,7 +137,7 @@ function card(m, rmList) {
   return `<a class="card" href="#movie/${id}" data-mid="${id}"><div class="poster">${p ? `<img src="${esc(IMG(p))}" alt="" loading="lazy">` : `<div class="noimg">${esc(t)}</div>`}${r ? `<span class="badge">${ICON.star}${Number(r).toFixed(1)}</span>` : ""}${flag(st(String(id)).w)}<div class="votes">${btns}</div>${rmList ? `<button class="rm" data-rm="${id}" data-list="${rmList}" aria-label="Remove from list" title="Remove from list">✕</button>` : ""}</div><h3>${esc(t)}</h3><span class="yr">${esc(y)}</span></a>`;
 }
 const skeletons = n => Array.from({ length: n }, () => `<div><div class="skel"></div></div>`).join("");
-const errBox = e => `<div class="empty">${e && e.status === 401 ? "Your TMDB key was not accepted. Open Settings (⚙) and check it." : "Couldn't load movies. Check your internet connection and try again."}</div>`;
+const errBox = e => `<div class="empty">${e && e.status === 401 ? "Couldn't load right now. Please try again in a few minutes." : "Couldn't load movies. Check your internet connection and try again."}</div>`;
 
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
@@ -157,7 +157,7 @@ async function loadHero() {
     const list = d.results.filter(m => m.backdrop_path).slice(0, 8);
     list.forEach(remember);
     rail.innerHTML = list.map((m, i) => `<a class="slide" href="#movie/${m.id}"><img src="${esc(IMG(m.backdrop_path, "w1280"))}" alt="" ${i ? 'loading="lazy"' : ""}><div class="in">${m.poster_path ? `<img src="${esc(IMG(m.poster_path))}" alt="">` : ""}<div><div class="rank">#${i + 1} trending this week</div><h1>${esc(m.title)}</h1><div class="facts"><span>${year(m.release_date)}</span><span>★ ${m.vote_average.toFixed(1)}</span><span>${esc(m.genre_ids.slice(0, 2).map(gName).join(", "))}</span></div><p>${esc(m.overview)}</p></div></div></a>`).join("");
-  } catch (e) { rail.innerHTML = `<div class="slide"><div class="in"><div><h1>Flickhoney</h1><p>${e.status === 401 ? "Add your TMDB key in Settings to load movies." : "Couldn't load trending movies."}</p></div></div></div>`; }
+  } catch (e) { rail.innerHTML = `<div class="slide"><div class="in"><div><h1>Flickhoney</h1><p>${e.status === 401 ? "Couldn't load movies right now. Please try again in a few minutes." : "Couldn't load trending movies."}</p></div></div></div>`; }
   const step = d => { const w = rail.clientWidth, i = Math.round(rail.scrollLeft / w), n = rail.children.length; rail.scrollTo({ left: ((i + d + n) % n) * w, behavior: "smooth" }); };
   $("#heroPrev").onclick = () => step(-1);
   $("#heroNext").onclick = () => step(1);
@@ -480,7 +480,7 @@ async function showMovie(id) {
   <section class="sec" id="myDiary"></section>
 
   <section class="sec"><h2>Ratings</h2><div class="scores" id="scores">${scoreCards(m, null, imdbId)}</div>
-  ${cfg.OMDB_KEY ? "" : `<p class="small">Add a free OMDb key in Settings (⚙) to show IMDb, Rotten Tomatoes and Metacritic scores here.</p>`}</section>
+</section>
 
   <section class="sec" id="colSec" hidden></section>
 
@@ -758,7 +758,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-close]") || e.target.classList.contains("modal")) closeModals();
   if (e.target.closest("#personBox .card")) closeModals();
 });
-function closeModals() { $$(".modal").forEach(m => { if (m.id !== "settingsModal" || cfg.TMDB_KEY) m.hidden = true; }); }
+function closeModals() { $$(".modal").forEach(m => { m.hidden = true; }); }
 
 /* ---------- screenshots lightbox ---------- */
 let lbList = [], lbI = 0;
@@ -1315,24 +1315,19 @@ async function renderProSettings() {
 /* ---------- settings ---------- */
 const sCountry = $("#sCountry");
 sCountry.innerHTML = Object.entries(COUNTRIES).map(([c, n]) => `<option value="${c}">${n}</option>`).join("");
-function saveSettings() { store.set(SKEY, { TMDB_KEY: saved.TMDB_KEY || "", OMDB_KEY: saved.OMDB_KEY || "", ...pickSaved() }); }
-function pickSaved() { return { TMDB_KEY: cfg.TMDB_KEY === base.TMDB_KEY ? "" : cfg.TMDB_KEY, OMDB_KEY: cfg.OMDB_KEY === base.OMDB_KEY ? "" : cfg.OMDB_KEY, COUNTRY: cfg.COUNTRY }; }
-function openSettings(first) {
-  $("#sTmdb").value = cfg.TMDB_KEY; $("#sOmdb").value = cfg.OMDB_KEY; sCountry.value = cfg.COUNTRY;
-  $("#setIntro").textContent = first ? "Welcome! Flickhoney needs a free TMDB key to load movies. Paste it below once; it is saved in this browser." : "Your keys are saved in this browser only.";
-  $(".x", $("#settingsModal")).hidden = !!first;
-  $("#setErr").hidden = true; $("#settingsModal").hidden = false; $("#sTmdb").focus();
+function saveSettings() { store.set(SKEY, { COUNTRY: cfg.COUNTRY }); }
+function openSettings() {
+  sCountry.value = cfg.COUNTRY;
+  $("#setErr").hidden = true; $("#settingsModal").hidden = false;
   renderProSettings();
 }
 $("#openSettings").onclick = () => openSettings(false);
 sCountry.onchange = () => { if (!isPro()) return; const old = cfg.COUNTRY; cfg.COUNTRY = sCountry.value; renderProSettings().finally(() => { cfg.COUNTRY = old; }); };
-$("#settingsForm").onsubmit = async e => {
+$("#settingsForm").onsubmit = e => {
   e.preventDefault();
-  const old = cfg.TMDB_KEY;
-  cfg.TMDB_KEY = $("#sTmdb").value.trim(); cfg.OMDB_KEY = $("#sOmdb").value.trim(); cfg.COUNTRY = sCountry.value;
-  try { cache.clear(); await tmdb("/genre/movie/list"); }
-  catch (err) { $("#setErr").textContent = err.status === 401 ? "TMDB didn't accept that key. Copy it again from themoviedb.org → Settings → API." : "Couldn't reach TMDB. Check your connection."; $("#setErr").hidden = false; cfg.TMDB_KEY = old; return; }
-  saveSettings(); $("#settingsModal").hidden = true; toast("Settings saved"); start();
+  const changed = cfg.COUNTRY !== sCountry.value;
+  cfg.COUNTRY = sCountry.value; saveSettings(); $("#settingsModal").hidden = true; toast("Settings saved");
+  if (changed) start();
 };
 
 /* ---------- routing ---------- */
@@ -1365,8 +1360,7 @@ addEventListener("hashchange", route);
 let started = false;
 async function start() {
   applyPro(); revalidatePro(); fillAds();
-  if (!cfg.TMDB_KEY) { openSettings(true); return; }
-  try { GENRES = (await tmdb("/genre/movie/list")).genres; } catch (e) { if (e.status === 401) { openSettings(true); return; } }
+  try { GENRES = (await tmdb("/genre/movie/list")).genres; } catch (e) { console.warn("TMDB", e); }
   $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   renderAdv();
   loadHero(); spin(); loadMood(); loadGenreChips(); browse(true);
