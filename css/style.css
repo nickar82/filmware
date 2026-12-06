@@ -551,7 +551,7 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .ownf .i{width:15px;height:15px}
 .ownbox{max-width:560px}.ownbox h2{display:flex;align-items:center;gap:8px;font-size:22px}
 .ownh{display:block;margin:16px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
-.ownbox input{width:100%}.ownacts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.ownbox input{width:100%;background:rgba(255,255,255,.06);color:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit}.ownacts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .ownfilter{margin-top:10px}
 #otd .row .ago{color:var(--y)}
 #otdLead b{color:var(--y)}

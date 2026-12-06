@@ -1488,7 +1488,7 @@ async function loadOTD() {
     const items = ((await r.json()).days || {})[otdKey()] || [];
     if (!items.length) return;
     const top = items[0], nm0 = top.title || top.name;
-    $("#otdLead").innerHTML = `<b>${esc(nm0)}</b> was released today, ${ago(yearsAgo(top))}. ${items.length > 1 ? "Also born on this date:" : ""}`;
+    $("#otdLead").innerHTML = `<b>${esc(nm0)}</b> was released today, ${ago(yearsAgo(top))}. ${items.length > 1 ? "Also on this date:" : ""}`;
     $("#otdRow").innerHTML = items.map(x => card(x).replace('<span class="yr">', `<span class="yr"><b class="ago">${ago(yearsAgo(x))}</b> · `)).join("");
     sec.hidden = false;
     loadHomeDYK(top);
