@@ -30,19 +30,18 @@ window.FLICKHONEY_CONFIG = {
     }
   },
 
-  // ---- Flickhoney Pro (Lemon Squeezy) ----
+  // ---- Flickhoney Pro (Polar, polar.sh/dashboard/nickar82) ----
   PRO: {
     PRICE_MONTHLY: "$1.99",
     PRICE_YEARLY: "$19.90",          // 10 x 1.99 = 2 months free
     PRICE_LIFETIME: "$39.99",        // one payment, Pro forever (set "" to hide this plan)
-    MONTHLY_URL: "",                 // Lemon Squeezy checkout link for the monthly plan
-    YEARLY_URL: "",                  // Lemon Squeezy checkout link for the yearly plan
-    LIFETIME_URL: "",                // Lemon Squeezy checkout link for the lifetime (single payment) product
-    STORE_ID: "",                    // your Lemon Squeezy store ID (number), stops keys from other stores
-    PRODUCT_IDS: [],                 // e.g. [123456] - the Pro product ID
+    MONTHLY_URL: "https://buy.polar.sh/polar_cl_Rx86EqJT0iJR5xEKZHi1wav2cU3AP9ovXw76P2biV3u",   // Polar checkout link, monthly plan
+    YEARLY_URL: "https://buy.polar.sh/polar_cl_xPa1Ywqmtej07lZqYD75NJ590O0mBau61uwVq0XDnkG",    // Polar checkout link, yearly plan
+    LIFETIME_URL: "https://buy.polar.sh/polar_cl_gKmVn5G26IWFZ8A2MgCpofP1ZNtjIkB1eFnbs3S7KDB",  // Polar checkout link, lifetime (one payment)
     // Where license keys are checked. Leave as is; if browsers block it,
     // deploy worker/license-proxy.js on Cloudflare and put its URL here.
-    LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses"
+    POLAR_ORG: "9bf6cf5f-1a7b-48a4-8483-a93c405ffc34",   // Polar organization ID
+    POLAR_BENEFIT: "a9caafd0-4211-4651-bfe4-6718f15f2e03"   // this site's "Flickhoney Pro key" benefit
   }
 };
 

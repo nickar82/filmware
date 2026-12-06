@@ -843,37 +843,54 @@ function fillAd(el) {
 }
 function fillAds(all) { $$(all ? "[data-ad]" : "[data-ad]:not([data-filled])").forEach(fillAd); }
 
-/* ---------- Flickhoney Pro (Lemon Squeezy license keys) ---------- */
-const PRO = Object.assign({ PRICE_MONTHLY: "$1.99", PRICE_YEARLY: "$19.90", PRICE_LIFETIME: "$39.99", MONTHLY_URL: "", YEARLY_URL: "", LIFETIME_URL: "", STORE_ID: "", PRODUCT_IDS: [], LICENSE_API: "https://api.lemonsqueezy.com/v1/licenses" }, cfg.PRO || {});
+/* ---------- Flickhoney Pro (Polar license keys) ---------- */
+const PRO = Object.assign({ PRICE_MONTHLY: "$1.99", PRICE_YEARLY: "$19.90", PRICE_LIFETIME: "$39.99", MONTHLY_URL: "", YEARLY_URL: "", LIFETIME_URL: "", STORE_ID: "", PRODUCT_IDS: [], POLAR_ORG: "", POLAR_BENEFIT: "" }, cfg.PRO || {});
 let lic = store.get(LKEY, null);
 function isPro() { return !!(lic && lic.ok); }
 // owner mode: switched on and off by the owner's sign-in (js/account.js)
-async function licCall(action, params) {
-  const r = await fetch(`${PRO.LICENSE_API.replace(/\/$/, "")}/${action}`, { method: "POST", headers: { Accept: "application/json" }, body: new URLSearchParams(params) });
-  return r.json().catch(() => ({}));
+// Polar license keys (polar.sh): checked from the browser with the public customer-portal API.
+// The key must belong to this site's benefit, so a key from a sister site doesn't unlock this one.
+async function polarCall(ep, body) {
+  let r;
+  try { r = await fetch("https://api.polar.sh/v1/customer-portal/license-keys/" + ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.assign({ organization_id: PRO.POLAR_ORG }, body)) }); }
+  catch { const e = new Error("Couldn't reach the license server. Check your connection and try again."); e.net = true; throw e; }
+  if (r.status === 204) return {};
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(typeof j.detail === "string" ? j.detail : "HTTP " + r.status); e.status = r.status; throw e; }
+  return j;
 }
+const keyLive = k => k && (k.status || "granted") === "granted" && !(k.expires_at && new Date(k.expires_at) < new Date());
 async function activatePro(key) {
-  let j;
-  try { j = await licCall("activate", { license_key: key, instance_name: "Flickhoney web " + todayStr() }); }
-  catch { throw new Error("Couldn't reach the license server. Check your connection and try again."); }
-  if (!j.activated) throw new Error(j.error ? `Not accepted: ${j.error}` : "That license key wasn't accepted.");
-  if (PRO.STORE_ID && String(j.meta?.store_id) !== String(PRO.STORE_ID)) throw new Error("That key is for a different store.");
-  if (PRO.PRODUCT_IDS.length && !PRO.PRODUCT_IDS.map(String).includes(String(j.meta?.product_id))) throw new Error("That key isn't for Flickhoney Pro.");
-  lic = { key, instance: j.instance?.id, ok: true, status: j.license_key?.status, plan: j.meta?.variant_name || "", email: j.meta?.customer_email || "", checked: Date.now() };
+  key = String(key || "").trim();
+  if (!key) throw new Error("Paste your license key first.");
+  let v;
+  try { v = await polarCall("validate", { key, benefit_id: PRO.POLAR_BENEFIT || undefined }); }
+  catch (e) { if (e.net) throw e; throw new Error(e.status === 404 ? "That key wasn't found for Flickhoney Pro. Check that you copied the whole key, and that it's the Flickhoney one." : "That key wasn't accepted (" + e.message + ")."); }
+  if (!keyLive(v)) throw new Error("That key is no longer active. If it was a subscription, it may have ended.");
+  let a = null;
+  if (v.limit_activations) {
+    try { a = await polarCall("activate", { key, label: "Flickhoney web " + todayStr() }); }
+    catch (e) { if (e.net) throw e; throw new Error(e.status === 403 ? "This key is already used on its maximum number of devices. Free one in your Polar customer portal (link in your receipt email), then try again." : "Couldn't activate that key (" + e.message + ")."); }
+  }
+  lic = { key, instance: a?.id || "", ok: true, status: v.status, plan: "Flickhoney Pro", email: v.customer?.email || "", expires: v.expires_at || "", checked: Date.now(), prov: "polar" };
   store.set(LKEY, lic); applyPro();
 }
 async function revalidatePro(force) {
   if (lic && lic.owner) return; // owner: Pro without a key
   if (!lic || (!force && Date.now() - lic.checked < 3 * 864e5)) return;
   try {
-    const j = await licCall("validate", { license_key: lic.key, instance_id: lic.instance || "" });
-    if (j.valid === false) { lic.ok = false; toast("Your Pro subscription has ended"); }
-    else if (j.valid) { lic.ok = true; lic.status = j.license_key?.status || lic.status; }
-    lic.checked = Date.now(); store.set(LKEY, lic); applyPro();
-  } catch {} // offline: keep current state, try again next visit
+    const v = await polarCall("validate", { key: lic.key, activation_id: lic.instance || undefined, benefit_id: PRO.POLAR_BENEFIT || undefined });
+    const live = keyLive(v);
+    if (!live && lic.ok) toast("Your Pro has ended");
+    lic.ok = live; lic.status = v.status; lic.expires = v.expires_at || "";
+  } catch (e) {
+    if (e.net) return; // offline: keep current state, try again next visit
+    if (e.status === 404) { if (lic.ok) toast("Your Pro has ended"); lic.ok = false; }
+  }
+  lic.checked = Date.now(); store.set(LKEY, lic); applyPro();
 }
 async function removePro() {
-  if (lic?.instance) { try { await licCall("deactivate", { license_key: lic.key, instance_id: lic.instance }); } catch {} }
+  if (lic?.instance && lic.key) { try { await polarCall("deactivate", { key: lic.key, activation_id: lic.instance }); } catch {} }
   lic = null; store.set(LKEY, null); applyPro(); renderProModal(); toast("Pro removed from this browser");
 }
 addEventListener("honey:owner", e => {
@@ -915,8 +932,8 @@ function renderProModal(reason) {
     <ul class="feats">${FEATURES.map(([t, d]) => `<li>${ICON.check}<div><b>${t}</b><span>${d}</span></div></li>`).join("")}<li class="soon"><span class="soontag">Coming later</span><div><b>Sync across devices and streaming alerts</b><span>Get told when a movie on your To-watch list arrives on a streaming service in your country.</span></div></li></ul>
     ${p ? `<div class="proacts"><button class="btn ghost" id="proCheck">Check subscription</button><button class="btn ghost danger" id="proRemove">Remove Pro from this browser</button></div>` : `
     <div class="plans">${plan("Monthly", PRO.PRICE_MONTHLY, "month", PRO.MONTHLY_URL, "Cancel any time.", false)}${plan("Yearly", PRO.PRICE_YEARLY, "year", PRO.YEARLY_URL, `About $${perMonth} a month.`, true)}${PRO.PRICE_LIFETIME ? plan("Lifetime", PRO.PRICE_LIFETIME, "once", PRO.LIFETIME_URL, "Pay once, Pro forever.", false) : ""}</div>
-    <form class="keyform" id="keyForm"><label for="proKey">Already bought Pro? Paste the license key from your receipt email:</label><div class="lmform"><input id="proKey" required placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off" spellcheck="false"><button class="btn" id="keyBtn">Activate</button></div><p class="err" id="keyErr" hidden></p></form>
-    <p class="small">Payments are handled securely by Lemon Squeezy, who also take care of VAT. Prices in USD.</p>`}`;
+    <form class="keyform" id="keyForm"><label for="proKey">Already bought Pro? Paste the license key from your receipt email:</label><div class="lmform"><input id="proKey" required placeholder="FLICK-XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off" spellcheck="false"><button class="btn" id="keyBtn">Activate</button></div><p class="err" id="keyErr" hidden></p></form>
+    <p class="small">Payments are handled securely by Polar, who also take care of VAT. Prices in USD (EUR in Europe).</p>`}`;
   const kf = $("#keyForm");
   if (kf) kf.onsubmit = async e => {
     e.preventDefault(); const btn = $("#keyBtn"), err = $("#keyErr");
@@ -1583,3 +1600,9 @@ async function start() {
 }
 start();
 })();
+
+// back from a Polar checkout: show where the key is
+if (/[?&]pro=thanks/.test(location.search)) {
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch {}
+  setTimeout(() => { if (isPro()) toast("Thanks for going Pro!"); else openPro("Thank you! Your license key is in the Polar receipt email (and your Polar customer portal). Paste it below to switch Pro on."); }, 900);
+}
