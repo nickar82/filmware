@@ -56,10 +56,10 @@ window.HONEY_SITE = {
   LIC_KEY: "flickhoney.pro.v1",          // and Pro
   AUTH: {
     FIREBASE: {                      // Firebase console → Project settings → Your apps → Web app → config
-      apiKey: "",
-      authDomain: "",               // e.g. "flickhoney-app.firebaseapp.com"
-      projectId: "",
-      appId: ""
+      apiKey: "AIzaSyDznbXtc5vajXaf2SsaCofoBpjEHO8DRvc",
+      authDomain: "flickhoney-af342.firebaseapp.com",
+      projectId: "flickhoney-af342",
+      appId: "1:274114695410:web:5270af4647df057ca7c06b"
     },
     PROVIDERS: ["google"]           // add "facebook", "microsoft", "apple", "github", "twitter" once switched on in Firebase
   }
