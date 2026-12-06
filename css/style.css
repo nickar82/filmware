@@ -567,3 +567,4 @@ body.compact .grid .card h3,body.compact .grid .card .yr{display:none}
 .rankno{position:absolute;left:6px;top:6px;z-index:2;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:#ffd400;color:#111;font-weight:800;display:grid;place-items:center;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .rankno.r1{background:#fff;font-size:1.1rem}
 .mmore{margin-top:10px}
+#mRow .poster>.badge,#mRow .poster>.score,#mRow .poster>.mc{left:auto!important;right:6px}
