@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 a{color:inherit}
 img{max-width:100%;display:block}
 button,select,input{font:inherit;color:inherit}
-h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.01em;margin:0;text-wrap:balance}
 h2{font-size:clamp(30px,4vw,44px);text-transform:uppercase}
 h2::after{content:"";display:block;width:56px;height:5px;background:var(--y);margin-top:10px;border-radius:3px}
 .mut{color:var(--mut);margin:6px 0 16px}
@@ -27,7 +27,7 @@ svg.i{width:18px;height:18px;fill:currentColor;flex:none}
 
 /* nav */
 .nav{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:10px max(4vw,16px);background:rgba(10,10,10,.94);backdrop-filter:blur(8px);border-bottom:3px solid var(--y)}
-.logo{display:flex;align-items:center;gap:10px;font-family:Anton,Impact,sans-serif;font-size:30px;letter-spacing:.04em;color:var(--y);text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:30px;letter-spacing:.04em;color:var(--y);text-decoration:none}
 .reel{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 3px,transparent 4px),radial-gradient(circle at 50% 22%,var(--bg) 0 4px,transparent 5px),radial-gradient(circle at 50% 78%,var(--bg) 0 4px,transparent 5px),radial-gradient(circle at 22% 50%,var(--bg) 0 4px,transparent 5px),radial-gradient(circle at 78% 50%,var(--bg) 0 4px,transparent 5px),var(--y)}
 .links{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600}
 .links a{text-decoration:none;padding:8px 0;color:var(--ink)}
@@ -60,7 +60,7 @@ svg.i{width:18px;height:18px;fill:currentColor;flex:none}
 .slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0,rgba(0,0,0,.75) 45%,rgba(0,0,0,.25) 85%),linear-gradient(0deg,var(--bg) 0,transparent 35%);z-index:1}
 .slide .in{position:relative;z-index:2;padding:0 max(4vw,16px) clamp(40px,6vw,72px);max-width:760px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:end}
 .slide .in img{width:clamp(96px,14vw,170px);aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 0 0 3px var(--y)}
-.slide .rank{font-family:Anton,Impact,sans-serif;color:var(--y);font-size:22px}
+.slide .rank{font-family:Anton,'Roboto Condensed',Impact,sans-serif;color:var(--y);font-size:22px}
 .slide h1{font-size:clamp(34px,5.5vw,64px);text-transform:uppercase}
 .slide p{margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#ddd}
 .railbtns{position:absolute;inset:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(8px,1.5vw,20px);pointer-events:none}
@@ -75,7 +75,7 @@ svg.i{width:18px;height:18px;fill:currentColor;flex:none}
 .poster img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
 .card:hover .poster img{transform:scale(1.04)}
 .card:hover .poster{outline:3px solid var(--y)}
-.noimg{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:Anton,Impact,sans-serif;font-size:20px;color:var(--y);background:repeating-linear-gradient(135deg,#161616 0 14px,#1d1d1d 14px 28px)}
+.noimg{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:20px;color:var(--y);background:repeating-linear-gradient(135deg,#161616 0 14px,#1d1d1d 14px 28px)}
 .badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.8);color:var(--y);font-weight:800;font-size:13px;padding:3px 8px;border-radius:6px;display:flex;gap:4px;align-items:center}
 .card h3{font-family:Inter,sans-serif;font-size:16px;font-weight:700;margin:10px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 .card .yr{color:var(--mut);font-size:14px}
@@ -89,7 +89,7 @@ svg.i{width:18px;height:18px;fill:currentColor;flex:none}
 .row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-color:var(--y) transparent}
 .row>.card{flex:0 0 160px;scroll-snap-align:start}
 .more{display:flex;justify-content:center;margin-top:28px}
-.count{font-family:Anton,Impact,sans-serif;font-size:24px;margin:6px 0 18px}
+.count{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:24px;margin:6px 0 18px}
 .count span{color:var(--y)}
 .empty{grid-column:1/-1;padding:40px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);color:var(--mut)}
 .skel{aspect-ratio:2/3;border-radius:10px;background:linear-gradient(90deg,#161616,#222,#161616);background-size:200% 100%;animation:sh 1.2s infinite}
@@ -138,7 +138,7 @@ select:focus,.setbox input:focus{border-color:var(--y);outline:none}
 .sc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;display:grid;gap:4px}
 a.sc:hover{border-color:var(--y)}
 .sc small{color:var(--mut);font-weight:600}
-.sc b{font-family:Anton,Impact,sans-serif;font-size:36px;font-weight:400;color:var(--y);line-height:1.1}
+.sc b{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:36px;font-weight:400;color:var(--y);line-height:1.1}
 .sc .bar{height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
 .sc .bar i{display:block;height:100%;background:var(--y)}
 .sec{max-width:1280px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 0}
@@ -159,7 +159,7 @@ a.sc:hover{border-color:var(--y)}
 .person div.t{padding:10px}
 .person b{display:block;font-size:14px;line-height:1.3}
 .person small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:2px}
-.initial{position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,Impact,sans-serif;font-size:42px;color:var(--y)}
+.initial{position:absolute;inset:0;display:grid;place-items:center;font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:42px;color:var(--y)}
 .watch h3{font-family:Inter,sans-serif;font-size:14px;font-weight:700;color:var(--mut);margin:14px 0 8px;letter-spacing:0}
 .provs{display:flex;flex-wrap:wrap;gap:10px}
 .prov{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px 6px 6px;text-decoration:none;font-size:14px;font-weight:600}
@@ -296,7 +296,7 @@ a.sc:hover{border-color:var(--y)}
 .plan{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:6px;align-content:start}
 .plan.best{border:2px solid var(--y)}
 .plan h3{font-family:Inter,sans-serif;font-size:16px;font-weight:700;letter-spacing:0}
-.plan .price{font-family:Anton,Impact,sans-serif;font-size:42px;color:var(--y);line-height:1.1}
+.plan .price{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:42px;color:var(--y);line-height:1.1}
 .plan .price small{font-family:Inter,sans-serif;font-size:15px;color:var(--mut)}
 .plan .mut{margin:0 0 8px}
 .plan .btn[disabled]{opacity:.5;cursor:not-allowed}
@@ -331,7 +331,7 @@ a.sc:hover{border-color:var(--y)}
 /* ===== stats ===== */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:28px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:4px}
-.kpi b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:38px;color:var(--y);line-height:1.1}
+.kpi b{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-weight:400;font-size:38px;color:var(--y);line-height:1.1}
 .kpi b.sm{font-size:28px}
 .kpi b small{font-size:18px;color:var(--mut)}
 .kpi span{color:var(--mut);font-size:14px}
@@ -415,10 +415,10 @@ a.sc:hover{border-color:var(--y)}
 .diary textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);resize:vertical}
 .diary textarea:focus,.drow input:focus{border-color:var(--y);outline:none}
 .diarylist{display:grid;gap:6px}
-.dmon{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;color:var(--y);margin:14px 0 4px;letter-spacing:.02em;text-transform:uppercase}
+.dmon{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-weight:400;font-size:22px;color:var(--y);margin:14px 0 4px;letter-spacing:.02em;text-transform:uppercase}
 .dentry{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-decoration:none}
 .dentry:hover{border-color:var(--y)}
-.dday{font-family:Anton,Impact,sans-serif;font-size:26px;width:1.6em;text-align:center;color:var(--mut)}
+.dday{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:26px;width:1.6em;text-align:center;color:var(--mut)}
 .dentry img,.dimg{width:40px;height:60px;border-radius:5px;object-fit:cover;background:var(--panel2);flex:none}
 .dt{flex:1;display:grid}
 .dt small{color:var(--mut);display:inline}
@@ -463,8 +463,8 @@ a.sc:hover{border-color:var(--y)}
 .wraptools label{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mut)}
 .wrapcard{max-width:760px;background:radial-gradient(circle at 90% 0,var(--ydim),transparent 60%),var(--panel);border:2px solid var(--y);border-radius:20px;padding:clamp(18px,3vw,32px)}
 .wtop{display:flex;align-items:center;gap:18px;margin-bottom:18px}
-.wy{font-family:Anton,Impact,sans-serif;font-size:clamp(54px,8vw,84px);color:var(--y);line-height:1}
-.wsub{font-family:Anton,Impact,sans-serif;font-size:26px;text-transform:uppercase}
+.wy{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:clamp(54px,8vw,84px);color:var(--y);line-height:1}
+.wsub{font-family:Anton,'Roboto Condensed',Impact,sans-serif;font-size:26px;text-transform:uppercase}
 .wrapcard .kpis{margin-bottom:16px}
 .wfacts p{margin:4px 0;color:var(--mut)}.wfacts b{color:var(--ink)}
 .wrapcard h3{font-family:Inter,sans-serif;font-size:16px;font-weight:700;margin:18px 0 10px;letter-spacing:0}
