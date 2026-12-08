@@ -18,6 +18,7 @@ window.HONEY_DICT = {
 "Sign out": "Cerrar sesión",
 "Previous": "Anterior",
 "Next": "Siguiente",
+"Menu": "Menú",
 "Close": "Cerrar",
 "Trending this week": "Tendencias de la semana",
 "Can't choose? Spin the reel, or pick a mood.": "¿No sabes cuál? Gira el carrete o elige un estado de ánimo.",

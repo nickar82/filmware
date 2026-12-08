@@ -19,6 +19,7 @@ window.HONEY_DICT = {
 "Sign out": "Изход",
 "Previous": "Предишен",
 "Next": "Следващ",
+"Menu": "Меню",
 "Close": "Затвори",
 "Trending this week": "Популярни тази седмица",
 "Can't choose? Spin the reel, or pick a mood.": "Не можеш да избереш? Завърти лентата или избери настроение.",

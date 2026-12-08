@@ -19,6 +19,7 @@ window.HONEY_DICT = {
 "Sign out": "Abmelden",
 "Previous": "Zurück",
 "Next": "Weiter",
+"Menu": "Menü",
 "Close": "Schließen",
 "Trending this week": "Diese Woche im Trend",
 "Can't choose? Spin the reel, or pick a mood.": "Keine Idee? Dreh die Filmrolle oder wähle eine Stimmung.",

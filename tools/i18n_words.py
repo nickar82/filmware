@@ -21,6 +21,7 @@ W = {
 "Sign out": ["Αποσύνδεση", "Abmelden", "Se déconnecter", "Cerrar sesión", "Изход", "Выйти"],
 "Previous": ["Προηγούμενο", "Zurück", "Précédent", "Anterior", "Предишен", "Назад"],
 "Next": ["Επόμενο", "Weiter", "Suivant", "Siguiente", "Следващ", "Далее"],
+"Menu": ["Μενού", "Menü", "Menu", "Menú", "Меню", "Меню"],
 "Close": ["Κλείσιμο", "Schließen", "Fermer", "Cerrar", "Затвори", "Закрыть"],
 # ---- home
 "Trending this week": ["Τάσεις της εβδομάδας", "Diese Woche im Trend", "Tendances de la semaine", "Tendencias de la semana", "Популярни тази седмица", "В тренде на этой неделе"],

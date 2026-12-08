@@ -19,6 +19,7 @@ window.HONEY_DICT = {
 "Sign out": "Αποσύνδεση",
 "Previous": "Προηγούμενο",
 "Next": "Επόμενο",
+"Menu": "Μενού",
 "Close": "Κλείσιμο",
 "Trending this week": "Τάσεις της εβδομάδας",
 "Can't choose? Spin the reel, or pick a mood.": "Δεν μπορείς να διαλέξεις; Γύρνα την μπομπίνα ή διάλεξε διάθεση.",
