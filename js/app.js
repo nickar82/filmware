@@ -1529,6 +1529,30 @@ async function loadMonthly(pick) {
 }
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-month]"); if (b) loadMonthly(b.dataset.month); });
 
+/* ---------- now in theaters / coming soon (for the country in Settings) ---------- */
+const shortDate = s => { if (!s) return ""; const [y, mo, d] = s.slice(0, 10).split("-").map(Number); return new Date(y, mo - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+async function loadCinema(kind = "now") {
+  const sec = $("#cinema"); if (!sec) return;
+  const row = $("#cRow"), place = COUNTRIES[cfg.COUNTRY] || cfg.COUNTRY;
+  $$("[data-cin]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cin === kind));
+  $("#cTitle").textContent = kind === "now" ? "Now in theaters" : "Coming soon to theaters";
+  row.innerHTML = skeletons(8);
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const path = kind === "now" ? "/movie/now_playing" : "/movie/upcoming";
+    const pages = await Promise.all([1, 2].map(page => tmdb(path, { region: cfg.COUNTRY, page }).catch(() => ({ results: [] }))));
+    const seen = new Set();
+    let list = pages.flatMap(p => p.results || []).filter(m => m.poster_path && !seen.has(m.id) && seen.add(m.id));
+    if (kind === "soon") list = list.filter(m => (m.release_date || "") > today).sort((a, b) => a.release_date.localeCompare(b.release_date));
+    else list = list.filter(m => (m.release_date || "") <= today).sort((a, b) => b.popularity - a.popularity);
+    if (!list.length) { if (kind === "now") return; row.innerHTML = `<div class="empty">No upcoming releases listed for ${esc(place)} yet.</div>`; sec.hidden = false; return; }
+    $("#cLead").textContent = kind === "now" ? `Showing in cinemas in ${place} right now, most popular first. Change the country in Settings.` : `Opening in cinemas in ${place} soon, by release date.`;
+    row.innerHTML = list.slice(0, 30).map(m => card({ ...m, release_date: undefined, y: (kind === "now" ? "Since " : "") + shortDate(m.release_date) })).join("");
+    sec.hidden = false;
+  } catch (e) { console.warn("cinema", e); }
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-cin]"); if (b) loadCinema(b.dataset.cin); });
+
 async function loadOTD() {
   const sec = $("#otd"); if (!sec) return;
   try {
@@ -1597,7 +1621,7 @@ async function start() {
   try { GENRES = (await tmdb("/genre/movie/list")).genres; } catch (e) { console.warn("TMDB", e); }
   $("#fGenre").innerHTML = `<option value="">All</option>` + GENRES.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
   renderAdv();
-  loadHero(); spin(); loadOTD(); loadMonthly(); loadMood(); loadGenreChips(); browse(true);
+  loadHero(); spin(); loadCinema(); loadOTD(); loadMonthly(); loadMood(); loadGenreChips(); browse(true);
   if (!started) { started = true; route(); }
 }
 start();

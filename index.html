@@ -40,6 +40,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -73,7 +74,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -82,7 +91,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -184,7 +193,7 @@
 
 <script src="js/config.js?v=15"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=20"></script>
+<script src="js/app.js?v=21"></script>
 <script src="js/account.js?v=7"></script>
 <script src="js/discuss.js?v=1" defer></script>
 </body>
