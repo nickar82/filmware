@@ -31,7 +31,7 @@ function picker() {
   const gear = head.querySelector("#openSettings, .icon"); gear ? head.insertBefore(s, gear) : head.appendChild(s);
   const st = document.createElement("style");
   st.textContent = `.langpick{appearance:none;-webkit-appearance:none;background:var(--panel,#181818) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a7a398' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/%3E%3C/svg%3E") no-repeat 9px center;color:var(--ink,#eee);border:1px solid var(--line,#2c2c2c);border-radius:999px;height:40px;padding:0 10px 0 30px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;width:64px;text-overflow:clip;white-space:nowrap;overflow:hidden}
-.langpick:hover{border-color:var(--y,#ffd400)}.langpick option{color:#000}`;
+.langpick:hover{border-color:var(--y,#ffd400)}.langpick option{background:#181818;color:#f6f4ec}.langpick option:checked{background:#ffd400;color:#000}`;
   document.head.appendChild(st);
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", picker) : picker();
