@@ -556,6 +556,8 @@ async function showMovie(id) {
 
   <section class="sec"><h2>Reviews</h2>${reviews(m)}</section>
 
+  <section class="sec" id="discuss" data-key="movie:${m.id}" data-title="${esc(m.title)}"></section>
+
   ${recs.length ? `<section class="sec"><h2>More like this</h2><div class="row">${recs.map(x => card(x)).join("")}</div></section>` : ""}
 
   ${details(m)}

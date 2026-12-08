@@ -74,7 +74,7 @@ async function load() {
   if (fb) return fb;
   const u = m => `https://www.gstatic.com/firebasejs/${VER}/firebase-${m}.js`;
   const [app, auth, fs] = await Promise.all([import(u("app")), import(u("auth")), import(u("firestore"))]);
-  const a = app.initializeApp(FB), au = auth.getAuth(a);
+  const a = app.getApps().length ? app.getApp() : app.initializeApp(FB), au = auth.getAuth(a);
   try { await auth.setPersistence(au, auth.browserLocalPersistence); } catch {}
   fb = { auth, fs, au, db: fs.getFirestore(a) };
   return fb;
