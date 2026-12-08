@@ -26,11 +26,11 @@ function picker() {
   const head = document.querySelector("header.nav"); if (!head || document.getElementById("langPick")) return;
   const s = document.createElement("select");
   s.id = "langPick"; s.className = "langpick"; s.setAttribute("aria-label", "Language"); s.setAttribute("data-notr", "");
-  s.innerHTML = Object.entries(LANGS).map(([k, [n]]) => `<option value="${k}"${k === lang ? " selected" : ""}>${k.toUpperCase()} · ${n}</option>`).join("");
+  s.innerHTML = Object.entries(LANGS).map(([k, [n]]) => `<option value="${k}"${k === lang ? " selected" : ""}>${k.toUpperCase()}\u2003\u2003${n}</option>`).join("");
   s.onchange = () => { try { localStorage.setItem(KEY, s.value); } catch {} window.honeyTrack?.("language", { lang: s.value }); location.reload(); };
   const gear = head.querySelector("#openSettings, .icon"); gear ? head.insertBefore(s, gear) : head.appendChild(s);
   const st = document.createElement("style");
-  st.textContent = `.langpick{appearance:none;-webkit-appearance:none;background:var(--panel,#181818) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a7a398' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/%3E%3C/svg%3E") no-repeat 9px center;color:var(--ink,#eee);border:1px solid var(--line,#2c2c2c);border-radius:999px;height:40px;padding:0 10px 0 30px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;width:68px;text-overflow:clip}
+  st.textContent = `.langpick{appearance:none;-webkit-appearance:none;background:var(--panel,#181818) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a7a398' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20'/%3E%3C/svg%3E") no-repeat 9px center;color:var(--ink,#eee);border:1px solid var(--line,#2c2c2c);border-radius:999px;height:40px;padding:0 10px 0 30px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;width:64px;text-overflow:clip;white-space:nowrap;overflow:hidden}
 .langpick:hover{border-color:var(--y,#ffd400)}.langpick option{color:#000}`;
   document.head.appendChild(st);
 }
@@ -47,11 +47,12 @@ function tr(raw) {
   const d = window.HONEY_DICT || {};
   let out = d[k];
   if (out == null) for (const [re, f] of window.HONEY_PATTERNS || []) { const m = k.match(re); if (m) { out = f(m, T); break; } }
+  if (out == null && /^·\s/.test(k)) { const r = tr(k.slice(2)); if (r != null) out = "· " + r.trim(); }
   if (out == null) return null;
   const lead = raw.match(/^\s*/)[0], trail = raw.match(/\s*$/)[0];
   return lead + out + trail;
 }
-const SKIP = "script,style,textarea,input,select,option,code,pre,[data-notr],.dsc-body,.rev p";
+const SKIP = "script,style,textarea,input,code,pre,[data-notr],.dsc-body,.rev p";
 function textNode(n) {
   if (done.get(n) === n.nodeValue) return;
   const p = n.parentElement; if (!p || p.closest(SKIP)) return;
