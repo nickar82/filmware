@@ -1,6 +1,6 @@
 # Honey Bot: 4 Facebook/Instagram posts + stories a day (Athens time, winter):
 # 09:00 On this day, 13:00 New release, 18:00 Today's pick, 21:00 Did you know?
-# Scheduled runs only post when the repository variable SOCIAL_LIVE is 1; otherwise
+# Scheduled runs only post when the file tools/social/LIVE exists (or the variable SOCIAL_LIVE is 1); otherwise
 # (and for manual runs without "live") they just make preview pictures, kept as a run artifact.
 name: Social posts
 on:
@@ -44,7 +44,7 @@ jobs:
         run: |
           if [ "$EVENT" = schedule ]; then
             case "$SCHEDULE" in "7 7 * * *") SLOTS=otd;; "7 11 * * *") SLOTS=new;; "7 16 * * *") SLOTS=pick;; *) SLOTS=dyk;; esac
-            [ "$SOCIAL_LIVE" = 1 ] && LIVE=--live || LIVE=
+            { [ "$SOCIAL_LIVE" = 1 ] || [ -f tools/social/LIVE ]; } && LIVE=--live || LIVE=
           else
             [ "$SLOT_IN" = all ] && SLOTS="otd new pick dyk" || SLOTS="$SLOT_IN"
             [ "$LIVE_IN" = true ] && LIVE=--live || LIVE=
