@@ -1,0 +1,71 @@
+# Honey Bot: 4 Facebook/Instagram posts + stories a day (Athens time, winter):
+# 09:00 On this day, 13:00 New release, 18:00 Today's pick, 21:00 Did you know?
+# Scheduled runs only post when the repository variable SOCIAL_LIVE is 1; otherwise
+# (and for manual runs without "live") they just make preview pictures, kept as a run artifact.
+name: Social posts
+on:
+  schedule:
+    - cron: "7 7 * * *"
+    - cron: "7 11 * * *"
+    - cron: "7 16 * * *"
+    - cron: "7 19 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Which post
+        type: choice
+        options: [all, otd, new, pick, dyk]
+        default: all
+      live:
+        description: Really post it (otherwise preview only)
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: social
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
+      - name: Make (and post)
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          EVENT: ${{ github.event_name }}
+          SLOT_IN: ${{ inputs.slot }}
+          LIVE_IN: ${{ inputs.live }}
+          SCHEDULE: ${{ github.event.schedule }}
+          SOCIAL_LIVE: ${{ vars.SOCIAL_LIVE }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            case "$SCHEDULE" in "7 7 * * *") SLOTS=otd;; "7 11 * * *") SLOTS=new;; "7 16 * * *") SLOTS=pick;; *) SLOTS=dyk;; esac
+            [ "$SOCIAL_LIVE" = 1 ] && LIVE=--live || LIVE=
+          else
+            [ "$SLOT_IN" = all ] && SLOTS="otd new pick dyk" || SLOTS="$SLOT_IN"
+            [ "$LIVE_IN" = true ] && LIVE=--live || LIVE=
+          fi
+          fail=0
+          for s in $SLOTS; do python3 tools/social/social.py $s $LIVE || fail=1; done
+          exit $fail
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: social-preview
+          path: social-out/
+          if-no-files-found: ignore
+      - name: Remember what was posted
+        if: always()
+        run: |
+          git config user.name "honey-bot"
+          git config user.email "honey-bot@users.noreply.github.com"
+          [ -d data/social ] || exit 0
+          git add data/social
+          git diff --cached --quiet && exit 0
+          git commit -m "Social: remember posted titles"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1
