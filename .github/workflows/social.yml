@@ -58,6 +58,13 @@ jobs:
           name: social-preview
           path: social-out/
           if-no-files-found: ignore
+      - name: Preview pictures to the social-preview branch (manual runs)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          [ -d social-out ] || exit 0
+          cd social-out && git init -q -b social-preview && git add -A
+          git -c user.name=honey-bot -c user.email=honey-bot@users.noreply.github.com commit -qm "Preview $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" social-preview
       - name: Remember what was posted
         if: always()
         run: |
