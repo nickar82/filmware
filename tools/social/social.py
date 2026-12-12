@@ -111,8 +111,12 @@ def save_state(st):
     json.dump(st, open(STATE, "w", encoding="utf8"), indent=0)
 
 
+SKIP_GENRES = {10763, 10764, 10766, 10767}  # news, reality, soap, talk
+
+
 def fresh(items, used):
-    return [x for x in items if x.get("id") not in used and x.get("poster_path") and not x.get("adult")]
+    return [x for x in items if x.get("id") not in used and x.get("poster_path") and not x.get("adult")
+            and not SKIP_GENRES & set(x.get("genre_ids") or [])]
 
 
 def clip(s, n):
@@ -149,8 +153,9 @@ def pick_new(used):
                    "vote_count.gte": 5, "with_original_language": "en"})["results"]
         label, verb = "NEW SERIES", "New series"
     else:
-        res = tmdb("movie/now_playing", region="US")["results"]
-        res.sort(key=lambda m: -m.get("popularity", 0))
+        frm = (TODAY - dt.timedelta(days=30)).isoformat()
+        res = tmdb("discover/movie", region="US", sort_by="popularity.desc", with_release_type="2|3",
+                   **{"release_date.gte": frm, "release_date.lte": TODAY.isoformat(), "vote_count.gte": 5})["results"]
         label, verb = "NEW RELEASE", "Now in cinemas"
     items = fresh(res, used)
     if not items:
@@ -201,7 +206,7 @@ def pick_dyk(used):
     rng = random.Random(TODAY.toordinal() * 7)
     for _ in range(6):
         res = tmdb(f"{S['kind']}/popular" if rng.random() < 0.5 else f"{S['kind']}/top_rated", page=rng.randint(1, 10))["results"]
-        for x in fresh(res, used):
+        for x in [x for x in fresh(res, used) if x.get("vote_count", 0) >= 1500]:
             d = tmdb(f"{S['kind']}/{x['id']}")
             fs = facts(d) if d.get("backdrop_path") else []
             if fs:
@@ -314,7 +319,7 @@ def render(d, info, w, h):
     back = get_image(d.get("backdrop_path"), "w1280") or poster
     c = background(back or poster, w, h)
     dr = ImageDraw.Draw(c)
-    top = 250 if story else 64
+    top = 200 if story else 64
     chip(c, info["label"], top)
     y = top + 110
     if info.get("sub"):
@@ -330,7 +335,7 @@ def render(d, info, w, h):
         f, lines = fit_lines(dr, info["fact"], F_INTERB, 60 if story else 50, w - 140, 7 if story else 5, 34)
         centered(dr, lines, f, y, WHITE, 1.3)
     else:
-        foot = h - (290 if story else 104)
+        foot = h - (230 if story else 104)
         f, lines = fit_lines(dr, title_of(d).upper(), F_ANTON, 86 if story else 76, w - 140, 2, 50)
         title_h = len(lines) * f.size * 1.12
         ph = int(foot - y - 10 - 50 - title_h - 60 - 50)
@@ -340,7 +345,7 @@ def render(d, info, w, h):
         y = centered(dr, lines, f, y, WHITE)
         meta = " · ".join(p for p in [date_of(d)[:4], ", ".join(g["name"] for g in (d.get("genres") or [])[:2])] if p)
         centered(dr, [meta], font(F_INTER, 32), y + 28, GREY)
-    footer(c, h - (290 if story else 104))
+    footer(c, h - (230 if story else 104))
     return c.convert("RGB")
 
 
