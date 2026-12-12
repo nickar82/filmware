@@ -155,7 +155,7 @@ def pick_new(used):
     else:
         frm = (TODAY - dt.timedelta(days=30)).isoformat()
         res = tmdb("discover/movie", region="US", sort_by="popularity.desc", with_release_type="2|3",
-                   **{"release_date.gte": frm, "release_date.lte": TODAY.isoformat(), "vote_count.gte": 5})["results"]
+                   **{"primary_release_date.gte": frm, "primary_release_date.lte": TODAY.isoformat(), "vote_count.gte": 5})["results"]
         label, verb = "NEW RELEASE", "Now in cinemas"
     items = fresh(res, used)
     if not items:
