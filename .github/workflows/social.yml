@@ -1,14 +1,12 @@
 # Honey Bot: 4 Facebook/Instagram posts + stories a day (Athens time, winter):
 # 09:00 On this day, 13:00 New release, 18:00 Today's pick, 21:00 Did you know?
+# GitHub's timed runs can be hours late, so it runs hourly and posts whatever is due (see social.py TIMES).
 # Scheduled runs only post when the file tools/social/LIVE exists (or the variable SOCIAL_LIVE is 1); otherwise
 # (and for manual runs without "live") they just make preview pictures, kept as a run artifact.
 name: Social posts
 on:
   schedule:
-    - cron: "7 7 * * *"
-    - cron: "7 11 * * *"
-    - cron: "7 16 * * *"
-    - cron: "7 19 * * *"
+    - cron: "23 * * * *"   # every hour; the script posts whichever slot is due (catches up if GitHub runs late)
   workflow_dispatch:
     inputs:
       slot:
@@ -43,7 +41,7 @@ jobs:
           SOCIAL_LIVE: ${{ vars.SOCIAL_LIVE }}
         run: |
           if [ "$EVENT" = schedule ]; then
-            case "$SCHEDULE" in "7 7 * * *") SLOTS=otd;; "7 11 * * *") SLOTS=new;; "7 16 * * *") SLOTS=pick;; *) SLOTS=dyk;; esac
+            SLOTS=due
             { [ "$SOCIAL_LIVE" = 1 ] || [ -f tools/social/LIVE ]; } && LIVE=--live || LIVE=
           else
             [ "$SLOT_IN" = all ] && SLOTS="otd new pick dyk" || SLOTS="$SLOT_IN"

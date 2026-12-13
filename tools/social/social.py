@@ -107,7 +107,8 @@ def load_state():
 def save_state(st):
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     for k in st:
-        st[k] = st[k][-400:]
+        if isinstance(st[k], list):
+            st[k] = st[k][-400:]
     json.dump(st, open(STATE, "w", encoding="utf8"), indent=0)
 
 
@@ -423,10 +424,32 @@ def publish(token, post, story, caption, ig_caption):
 
 
 # ---------------------------------------------------------------- main
+# Athens times of the four daily posts. The workflow runs every hour; "due" posts the earliest
+# slot whose time has passed today and that hasn't gone out yet (one per run), so late or
+# skipped GitHub runs catch up instead of losing the post.
+TIMES = [("otd", 9), ("new", 13), ("pick", 18), ("dyk", 21)]
+
+
+def due_slot(st):
+    from zoneinfo import ZoneInfo
+    now = dt.datetime.now(ZoneInfo("Europe/Athens"))
+    today, done = now.strftime("%Y-%m-%d"), st.get("done", {})
+    for name, hour in TIMES:
+        if now.hour >= hour and done.get(name) != today:
+            return name, today
+    return None, today
+
+
 def main():
     slot = sys.argv[1] if len(sys.argv) > 1 else ""
+    if slot == "due":
+        slot, today = due_slot(load_state())
+        if not slot:
+            print("Nothing due right now.")
+            return
+        print(f"Due now: {slot}")
     if slot not in ("otd", "new", "pick", "dyk"):
-        raise SystemExit("usage: social.py otd|new|pick|dyk [--live]")
+        raise SystemExit("usage: social.py otd|new|pick|dyk|due [--live]")
     token = os.environ.get("FB_PAGE_TOKEN", "").strip()
     live = "--live" in sys.argv and bool(token)
     st = load_state()
@@ -449,6 +472,8 @@ def main():
     for line in publish(token, post, story, caption, ig_caption):
         print("Posted:", line)
     st.setdefault(slot, []).append(d["id"])
+    from zoneinfo import ZoneInfo
+    st.setdefault("done", {})[slot] = dt.datetime.now(ZoneInfo("Europe/Athens")).strftime("%Y-%m-%d")
     save_state(st)
 
 
