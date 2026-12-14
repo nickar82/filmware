@@ -13,22 +13,22 @@
 <meta property="og:title" content="Wildwood (2026): ratings, cast, trailer and where to watch | Flickhoney">
 <meta property="og:description" content="Wildwood (2026): Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as…">
 <meta property="og:url" content="https://flickhoney.com/movie/791523-wildwood-2026/">
-<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/sl5NJ1vtyhP9Vr88bB4blULsJYp.jpg">
+<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/78R00KAKlasWHJOUnKynItIQvuD.jpg">
 <meta property="og:image:alt" content="Wildwood">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wildwood (2026): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Wildwood (2026): Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as…">
-<meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/sl5NJ1vtyhP9Vr88bB4blULsJYp.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Wildwood","description":"Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.","image":"https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg","datePublished":"2026-10-22","genre":["Animation","Adventure","Fantasy"],"actor":[{"@type":"Person","name":"Peyton Elizabeth Lee"},{"@type":"Person","name":"Jacob Tremblay"},{"@type":"Person","name":"Carey Mulligan"},{"@type":"Person","name":"Mahershala Ali"},{"@type":"Person","name":"Richard E. Grant"},{"@type":"Person","name":"Angela Bassett"}],"director":[{"@type":"Person","name":"Travis Knight"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.4,"bestRating":10,"worstRating":0,"ratingCount":355}}</script>
+<meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/78R00KAKlasWHJOUnKynItIQvuD.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Wildwood","description":"Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue's abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.","image":"https://image.tmdb.org/t/p/w500/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg","datePublished":"2026-10-22","genre":["Animation","Fantasy","Adventure"],"actor":[{"@type":"Person","name":"Peyton Elizabeth Lee"},{"@type":"Person","name":"Jacob Tremblay"},{"@type":"Person","name":"Carey Mulligan"},{"@type":"Person","name":"Mahershala Ali"},{"@type":"Person","name":"Richard E. Grant"},{"@type":"Person","name":"Angela Bassett"}],"director":[{"@type":"Person","name":"Travis Knight"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.3,"bestRating":10,"worstRating":0,"ratingCount":460}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/791523");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -145,7 +154,7 @@
 <main id="moviePage"><div class="seo-pre wrap"><nav class="small"><a href="/">Flickhoney</a> › <a href="/movie/">Popular movies</a></nav>
 <div class="sp"><img src="https://image.tmdb.org/t/p/w342/snFM00mpNAfUzUtkdEW0uDEvXA0.jpg" alt="Wildwood" width="260" loading="eager"><div>
 <h1>Wildwood <small>(2026)</small></h1>
-<p class="mut">2026 · 2h 12m · Animation, Adventure, Fantasy · 8.4/10 on TMDB</p>
+<p class="mut">2026 · 2h 12m · Animation, Fantasy, Adventure · 8.3/10 on TMDB</p>
 <p>Prue and her classmate Curtis are drawn into a magical forest filled with enchanted creatures, loyal allies, and formidable adversaries as they embark on a desperate quest to rescue Prue&#39;s abducted baby brother from a murder of crows led by a mysterious woman named Alexandra.</p>
 <p><b>Directed by:</b> Travis Knight</p>
 <h2>Cast</h2><ul><li>Peyton Elizabeth Lee</li><li>Jacob Tremblay</li><li>Carey Mulligan</li><li>Mahershala Ali</li><li>Richard E. Grant</li><li>Angela Bassett</li><li>Awkwafina</li><li>Amandla Stenberg</li><li>Tom Waits</li><li>Charlie Day</li></ul>
@@ -192,8 +201,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=16"></script>
+<script src="js/i18n.js?v=4"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=19"></script>
-<script src="js/account.js?v=6"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/account.js?v=7"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/discuss.js?v=1" defer></script>
 </body>
 </html>

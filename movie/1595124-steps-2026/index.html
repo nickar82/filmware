@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="Steps (2026): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Steps (2026): After being blamed for disrupting the Royal Ball with a stolen magic wand, a misunderstood stepsister accidentally turns her sister into a…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/g1bEboMx1a8JCg1jXeDCh24RtgW.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Steps","description":"After being blamed for disrupting the Royal Ball with a stolen magic wand, a misunderstood stepsister accidentally turns her sister into a frog and must team up with Cinderella and an unlikely ally to save the kingdom and rewrite their fairytale ending.","image":"https://image.tmdb.org/t/p/w500/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg","datePublished":"2026-11-20","genre":["Animation","Family","Comedy","Adventure","Fantasy"],"actor":[{"@type":"Person","name":"Ali Wong"},{"@type":"Person","name":"Amanda Seyfried"},{"@type":"Person","name":"Stephanie Hsu"},{"@type":"Person","name":"Nikki Glaser"},{"@type":"Person","name":"Daniel Radcliffe"},{"@type":"Person","name":"Young Mazino"}],"director":[{"@type":"Person","name":"Alyce Tzue"},{"@type":"Person","name":"John Ripa"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.2,"bestRating":10,"worstRating":0,"ratingCount":198}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Steps","description":"After being blamed for disrupting the Royal Ball with a stolen magic wand, a misunderstood stepsister accidentally turns her sister into a frog and must team up with Cinderella and an unlikely ally to save the kingdom and rewrite their fairytale ending.","image":"https://image.tmdb.org/t/p/w500/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg","datePublished":"2026-11-20","genre":["Animation","Family","Comedy","Adventure","Fantasy"],"actor":[{"@type":"Person","name":"Ali Wong"},{"@type":"Person","name":"Amanda Seyfried"},{"@type":"Person","name":"Stephanie Hsu"},{"@type":"Person","name":"Nikki Glaser"},{"@type":"Person","name":"Daniel Radcliffe"},{"@type":"Person","name":"Young Mazino"}],"director":[{"@type":"Person","name":"Alyce Tzue"},{"@type":"Person","name":"John Ripa"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.4,"bestRating":10,"worstRating":0,"ratingCount":237}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/1595124");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -145,7 +154,7 @@
 <main id="moviePage"><div class="seo-pre wrap"><nav class="small"><a href="/">Flickhoney</a> › <a href="/movie/">Popular movies</a></nav>
 <div class="sp"><img src="https://image.tmdb.org/t/p/w342/jtfCcWZ3ZyKdgi0u7JVOxEOSSJP.jpg" alt="Steps" width="260" loading="eager"><div>
 <h1>Steps <small>(2026)</small></h1>
-<p class="mut">2026 · 1h 47m · Animation, Family, Comedy · 7.2/10 on TMDB</p>
+<p class="mut">2026 · 1h 47m · Animation, Family, Comedy · 7.4/10 on TMDB</p>
 <p>After being blamed for disrupting the Royal Ball with a stolen magic wand, a misunderstood stepsister accidentally turns her sister into a frog and must team up with Cinderella and an unlikely ally to save the kingdom and rewrite their fairytale ending.</p>
 <p><b>Directed by:</b> Alyce Tzue, John Ripa</p>
 <h2>Cast</h2><ul><li>Ali Wong</li><li>Amanda Seyfried</li><li>Stephanie Hsu</li><li>Nikki Glaser</li><li>Daniel Radcliffe</li><li>Young Mazino</li><li>Peter Dinklage</li><li>Bette Midler</li><li>Luis Martinez</li><li>Gwendoline Yeo</li></ul>
@@ -192,8 +201,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=16"></script>
+<script src="js/i18n.js?v=4"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=19"></script>
-<script src="js/account.js?v=6"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/account.js?v=7"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/discuss.js?v=1" defer></script>
 </body>
 </html>

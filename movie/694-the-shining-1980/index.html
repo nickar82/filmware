@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="The Shining (1980): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="The Shining (1980): Jack Torrance accepts a caretaker job at the Overlook Hotel, where he, along with his wife Wendy and their son Danny, must live isolated…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/AdKA2F1SzYPhSZdEbjH1Zh75UVQ.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"The Shining","description":"Jack Torrance accepts a caretaker job at the Overlook Hotel, where he, along with his wife Wendy and their son Danny, must live isolated from the rest of the world for the winter. But they aren't prepared for the madness that lurks within.","image":"https://image.tmdb.org/t/p/w500/uAR0AWqhQL1hQa69UDEbb2rE5Wx.jpg","datePublished":"1980-05-23","genre":["Horror","Thriller"],"actor":[{"@type":"Person","name":"Jack Nicholson"},{"@type":"Person","name":"Shelley Duvall"},{"@type":"Person","name":"Danny Lloyd"},{"@type":"Person","name":"Scatman Crothers"},{"@type":"Person","name":"Barry Nelson"},{"@type":"Person","name":"Philip Stone"}],"director":[{"@type":"Person","name":"Stanley Kubrick"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.2,"bestRating":10,"worstRating":0,"ratingCount":19806}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"The Shining","description":"Jack Torrance accepts a caretaker job at the Overlook Hotel, where he, along with his wife Wendy and their son Danny, must live isolated from the rest of the world for the winter. But they aren't prepared for the madness that lurks within.","image":"https://image.tmdb.org/t/p/w500/uAR0AWqhQL1hQa69UDEbb2rE5Wx.jpg","datePublished":"1980-05-23","genre":["Horror","Thriller"],"actor":[{"@type":"Person","name":"Jack Nicholson"},{"@type":"Person","name":"Shelley Duvall"},{"@type":"Person","name":"Danny Lloyd"},{"@type":"Person","name":"Scatman Crothers"},{"@type":"Person","name":"Barry Nelson"},{"@type":"Person","name":"Philip Stone"}],"director":[{"@type":"Person","name":"Stanley Kubrick"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.2,"bestRating":10,"worstRating":0,"ratingCount":19857}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/694");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -192,8 +201,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=16"></script>
+<script src="js/i18n.js?v=4"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=19"></script>
-<script src="js/account.js?v=6"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/account.js?v=7"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/discuss.js?v=1" defer></script>
 </body>
 </html>

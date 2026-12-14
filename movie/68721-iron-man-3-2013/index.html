@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="Iron Man 3 (2013): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Iron Man 3 (2013): Plagued with worry and insomnia since saving New York from destruction, Tony Stark, now, is more dependent on the suits that give him his…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/iVped1djsF0tvGkvnHbzsE3ZPTF.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Iron Man 3","description":"Plagued with worry and insomnia since saving New York from destruction, Tony Stark, now, is more dependent on the suits that give him his Iron Man persona—so much so that every aspect of his life is affected, including his relationship with Pepper. After a malevolent enemy known as the Mandarin…","image":"https://image.tmdb.org/t/p/w500/qhPtAc1TKbMPqNvcdXSOn9Bn7hZ.jpg","datePublished":"2013-04-18","genre":["Action","Adventure","Science Fiction"],"actor":[{"@type":"Person","name":"Robert Downey Jr."},{"@type":"Person","name":"Gwyneth Paltrow"},{"@type":"Person","name":"Don Cheadle"},{"@type":"Person","name":"Guy Pearce"},{"@type":"Person","name":"Rebecca Hall"},{"@type":"Person","name":"Jon Favreau"}],"director":[{"@type":"Person","name":"Shane Black"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":6.9,"bestRating":10,"worstRating":0,"ratingCount":24285}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Iron Man 3","description":"Plagued with worry and insomnia since saving New York from destruction, Tony Stark, now, is more dependent on the suits that give him his Iron Man persona—so much so that every aspect of his life is affected, including his relationship with Pepper. After a malevolent enemy known as the Mandarin…","image":"https://image.tmdb.org/t/p/w500/qhPtAc1TKbMPqNvcdXSOn9Bn7hZ.jpg","datePublished":"2013-04-18","genre":["Action","Adventure","Science Fiction"],"actor":[{"@type":"Person","name":"Robert Downey Jr."},{"@type":"Person","name":"Gwyneth Paltrow"},{"@type":"Person","name":"Don Cheadle"},{"@type":"Person","name":"Guy Pearce"},{"@type":"Person","name":"Rebecca Hall"},{"@type":"Person","name":"Jon Favreau"}],"director":[{"@type":"Person","name":"Shane Black"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":6.9,"bestRating":10,"worstRating":0,"ratingCount":24328}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/68721");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -192,8 +201,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=16"></script>
+<script src="js/i18n.js?v=4"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=19"></script>
-<script src="js/account.js?v=6"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/account.js?v=7"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/discuss.js?v=1" defer></script>
 </body>
 </html>

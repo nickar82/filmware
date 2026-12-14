@@ -19,16 +19,16 @@
 <meta name="twitter:title" content="Tangled (2010): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Tangled (2010): Feisty teenager Rapunzel, who has long and magical hair, wants to go and see sky lanterns on her eighteenth birthday, but she&#39;s bound to a…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/cWczNud8Y8i8ab0Z4bxos4myWYO.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Tangled","description":"Feisty teenager Rapunzel, who has long and magical hair, wants to go and see sky lanterns on her eighteenth birthday, but she's bound to a tower by her overprotective mother. She strikes a deal with Flynn Rider, a charming wanted thief, and the duo set off on an action-packed escapade.","image":"https://image.tmdb.org/t/p/w500/ym7Kst6a4uodryxqbGOxmewF235.jpg","datePublished":"2010-11-24","genre":["Animation","Family","Adventure"],"actor":[{"@type":"Person","name":"Mandy Moore"},{"@type":"Person","name":"Zachary Levi"},{"@type":"Person","name":"Donna Murphy"},{"@type":"Person","name":"Ron Perlman"},{"@type":"Person","name":"M.C. Gainey"},{"@type":"Person","name":"Jeffrey Tambor"}],"director":[{"@type":"Person","name":"Byron Howard"},{"@type":"Person","name":"Nathan Greno"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.6,"bestRating":10,"worstRating":0,"ratingCount":12947}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Tangled","description":"Feisty teenager Rapunzel, who has long and magical hair, wants to go and see sky lanterns on her eighteenth birthday, but she's bound to a tower by her overprotective mother. She strikes a deal with Flynn Rider, a charming wanted thief, and the duo set off on an action-packed escapade.","image":"https://image.tmdb.org/t/p/w500/ym7Kst6a4uodryxqbGOxmewF235.jpg","datePublished":"2010-11-24","genre":["Animation","Family","Adventure"],"actor":[{"@type":"Person","name":"Mandy Moore"},{"@type":"Person","name":"Zachary Levi"},{"@type":"Person","name":"Donna Murphy"},{"@type":"Person","name":"Ron Perlman"},{"@type":"Person","name":"M.C. Gainey"},{"@type":"Person","name":"Jeffrey Tambor"}],"director":[{"@type":"Person","name":"Nathan Greno"},{"@type":"Person","name":"Byron Howard"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.6,"bestRating":10,"worstRating":0,"ratingCount":12983}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <script>if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#movie/38757");</script>
 <style>.seo-pre{padding:40px 0 60px}.seo-pre .sp{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:32px;align-items:start}.seo-pre img{width:100%;border-radius:14px}.seo-pre h1{margin:.1em 0}.seo-pre ul{columns:3 180px}.seo-pre a{color:var(--y)}@media(max-width:700px){.seo-pre .sp{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
@@ -147,7 +156,7 @@
 <h1>Tangled <small>(2010)</small></h1>
 <p class="mut">2010 · 1h 40m · Animation, Family, Adventure · 7.6/10 on TMDB</p>
 <p>Feisty teenager Rapunzel, who has long and magical hair, wants to go and see sky lanterns on her eighteenth birthday, but she&#39;s bound to a tower by her overprotective mother. She strikes a deal with Flynn Rider, a charming wanted thief, and the duo set off on an action-packed escapade.</p>
-<p><b>Directed by:</b> Byron Howard, Nathan Greno</p>
+<p><b>Directed by:</b> Nathan Greno, Byron Howard</p>
 <h2>Cast</h2><ul><li>Mandy Moore</li><li>Zachary Levi</li><li>Donna Murphy</li><li>Ron Perlman</li><li>M.C. Gainey</li><li>Jeffrey Tambor</li><li>Brad Garrett</li><li>Paul F. Tompkins</li><li>Richard Kiel</li><li>Delaney Rose Stein</li></ul>
 <p><a class="btn" href="/#movie/38757">Open Tangled on Flickhoney</a></p></div></div></div></main>
 
@@ -192,8 +201,11 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/config.js?v=16"></script>
+<script src="js/i18n.js?v=4"></script>
 <script src="js/analytics.js?v=1" defer></script>
-<script src="js/app.js?v=19"></script>
-<script src="js/account.js?v=6"></script>
+<script src="js/app.js?v=22"></script>
+<script src="js/account.js?v=7"></script>
+<script src="js/menu.js?v=1"></script>
+<script src="js/discuss.js?v=1" defer></script>
 </body>
 </html>
