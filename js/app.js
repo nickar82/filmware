@@ -854,7 +854,7 @@ function isPro() { return !!(lic && lic.ok); }
 // The key must belong to this site's benefit, so a key from a sister site doesn't unlock this one.
 async function polarCall(ep, body) {
   let r;
-  try { r = await fetch("https://api.polar.sh/v1/customer-portal/license-keys/" + ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(Object.assign({ organization_id: PRO.POLAR_ORG }, body)) }); }
+  try { r = await fetch("https://api.polar.sh/v1/customer-portal/license-keys/" + ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", "Polar-Version": "2026-10" }, body: JSON.stringify(Object.assign({ organization_id: PRO.POLAR_ORG }, body)) }); }
   catch { const e = new Error("Couldn't reach the license server. Check your connection and try again."); e.net = true; throw e; }
   if (r.status === 204) return {};
   const j = await r.json().catch(() => ({}));

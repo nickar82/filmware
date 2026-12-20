@@ -155,7 +155,9 @@ function writeFile(rel, html) { const f = path.join(ROOT, rel); fs.mkdirSync(pat
 const items = (await collect()).map(toPage).sort((a, b) => b.pop - a.pop);
 console.log(`${S.name}: ${items.length} ${S.nouns}`);
 const outDir = path.join(ROOT, S.folder);
-fs.rmSync(outDir, { recursive: true, force: true });
+// Keep pages from earlier weeks: a title that drops out of the top list stays online,
+// so Google never finds a 404 for a page it already knows.
+fs.mkdirSync(outDir, { recursive: true });
 const urls = [];
 for (const p of items) {
   const rel = `${S.folder}/${p.id}-${p.slug}/`, url = `${S.host}/${rel}`;
@@ -178,8 +180,13 @@ writeFile(`${S.folder}/index.html`, page(
   headBlock({ title: `${S.hub}: ratings and where to watch | ${S.name}`.replace("where to watch", S.api === "rawg" ? "where to buy" : "where to watch"), desc: `The ${items.length} most popular ${S.nouns} on ${S.name}, with ratings, ${S.api === "rawg" ? "platforms, trailers and where to buy" : "cast, trailers and where to watch"}.`, url: hubUrl, image: `${S.host}/assets/og.jpg`, ld: { "@context": "https://schema.org", "@type": "CollectionPage", name: S.hub, url: hubUrl } }),
   `<nav class="small"><a href="/">${esc(S.name)}</a></nav><h1>${esc(S.hub)}</h1><ul>${items.map(p => `<li><a href="/${S.folder}/${p.id}-${p.slug}/">${esc(p.title)}${p.y ? ` (${esc(p.y)})` : ""}</a></li>`).join("")}</ul>`,
   `if(!location.hash)history.replaceState(null,"",location.pathname+"#browse");`));
+// earlier pages that are not in this week's list (still online, still in the sitemap)
+const built = new Set(urls);
+const kept = fs.readdirSync(outDir, { withFileTypes: true })
+  .filter(d => d.isDirectory() && fs.existsSync(path.join(outDir, d.name, "index.html")))
+  .map(d => `${S.host}/${S.folder}/${d.name}/`).filter(u => !built.has(u)).sort();
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const sm = [`${S.host}/`, hubUrl, ...urls].map((u, i) => `<url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${i < 2 ? "daily" : "weekly"}</changefreq><priority>${i === 0 ? "1.0" : i === 1 ? "0.8" : "0.6"}</priority></url>`).join("\n");
+const sm = [`${S.host}/`, hubUrl, ...urls, ...kept].map((u, i) => `<url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>${i < 2 ? "daily" : "weekly"}</changefreq><priority>${i === 0 ? "1.0" : i === 1 ? "0.8" : "0.6"}</priority></url>`).join("\n");
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sm}\n</urlset>\n`);
-console.log(`Wrote ${urls.length} pages, /${S.folder}/ and sitemap.xml`);
+console.log(`Wrote ${urls.length} pages (+${kept.length} kept from earlier weeks), /${S.folder}/ and sitemap.xml`);
