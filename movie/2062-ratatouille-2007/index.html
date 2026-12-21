@@ -19,13 +19,13 @@
 <meta name="twitter:title" content="Ratatouille (2007): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Ratatouille (2007): In one of Paris&#39;s finest restaurants, Remy, a determined young rat, dreams of becoming a renowned French chef. Torn between his family&#39;s…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/zeoaHdXRDd5IoUiMVsNhwTZm78B.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Ratatouille","description":"In one of Paris's finest restaurants, Remy, a determined young rat, dreams of becoming a renowned French chef. Torn between his family's wishes and his true calling, Remy and his pal Linguini set in motion a hilarious chain of events that turns the City of Lights upside down.","image":"https://image.tmdb.org/t/p/w500/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg","datePublished":"2007-06-28","genre":["Animation","Comedy","Family","Fantasy"],"actor":[{"@type":"Person","name":"Patton Oswalt"},{"@type":"Person","name":"Lou Romano"},{"@type":"Person","name":"Ian Holm"},{"@type":"Person","name":"Brian Dennehy"},{"@type":"Person","name":"Peter Sohn"},{"@type":"Person","name":"Peter O'Toole"}],"director":[{"@type":"Person","name":"Brad Bird"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.9,"bestRating":10,"worstRating":0,"ratingCount":19322}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Ratatouille","description":"In one of Paris's finest restaurants, Remy, a determined young rat, dreams of becoming a renowned French chef. Torn between his family's wishes and his true calling, Remy and his pal Linguini set in motion a hilarious chain of events that turns the City of Lights upside down.","image":"https://image.tmdb.org/t/p/w500/t3vaWRPSf6WjDSamIkKDs1iQWna.jpg","datePublished":"2007-06-28","genre":["Animation","Comedy","Family","Fantasy"],"actor":[{"@type":"Person","name":"Patton Oswalt"},{"@type":"Person","name":"Lou Romano"},{"@type":"Person","name":"Ian Holm"},{"@type":"Person","name":"Brian Dennehy"},{"@type":"Person","name":"Peter Sohn"},{"@type":"Person","name":"Peter O'Toole"}],"director":[{"@type":"Person","name":"Brad Bird"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.9,"bestRating":10,"worstRating":0,"ratingCount":19387}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="css/style.css?v=21">
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>

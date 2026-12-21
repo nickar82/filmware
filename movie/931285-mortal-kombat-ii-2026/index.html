@@ -13,19 +13,19 @@
 <meta property="og:title" content="Mortal Kombat II (2026): ratings, cast, trailer and where to watch | Flickhoney">
 <meta property="og:description" content="Mortal Kombat II (2026): The fan favorite champions—now joined by Johnny Cage himself—are pitted against one another in the ultimate, no-holds barred, gory…">
 <meta property="og:url" content="https://flickhoney.com/movie/931285-mortal-kombat-ii-2026/">
-<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/4EAAwpylq313qrDqpCxulUrXBNF.jpg">
+<meta property="og:image" content="https://image.tmdb.org/t/p/w1280/kKffDryQNDBNvj1tllxKDrAUZ3w.jpg">
 <meta property="og:image:alt" content="Mortal Kombat II">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mortal Kombat II (2026): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Mortal Kombat II (2026): The fan favorite champions—now joined by Johnny Cage himself—are pitted against one another in the ultimate, no-holds barred, gory…">
-<meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/4EAAwpylq313qrDqpCxulUrXBNF.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Mortal Kombat II","description":"The fan favorite champions—now joined by Johnny Cage himself—are pitted against one another in the ultimate, no-holds barred, gory battle to defeat the dark rule of Shao Kahn that threatens the very existence of the Earthrealm and its defenders.","image":"https://image.tmdb.org/t/p/w500/hwRdDFIhaEmpRgoki805YvyyjZf.jpg","datePublished":"2026-05-06","genre":["Action","Fantasy","Adventure"],"actor":[{"@type":"Person","name":"Karl Urban"},{"@type":"Person","name":"Adeline Rudolph"},{"@type":"Person","name":"Ludi Lin"},{"@type":"Person","name":"Jessica McNamee"},{"@type":"Person","name":"Martyn Ford"},{"@type":"Person","name":"Josh Lawson"}],"director":[{"@type":"Person","name":"Simon McQuoid"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.7,"bestRating":10,"worstRating":0,"ratingCount":2848}}</script>
+<meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/kKffDryQNDBNvj1tllxKDrAUZ3w.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Mortal Kombat II","description":"The fan favorite champions—now joined by Johnny Cage himself—are pitted against one another in the ultimate, no-holds barred, gory battle to defeat the dark rule of Shao Kahn that threatens the very existence of the Earthrealm and its defenders.","image":"https://image.tmdb.org/t/p/w500/hwRdDFIhaEmpRgoki805YvyyjZf.jpg","datePublished":"2026-05-06","genre":["Action","Fantasy","Adventure"],"actor":[{"@type":"Person","name":"Karl Urban"},{"@type":"Person","name":"Adeline Rudolph"},{"@type":"Person","name":"Ludi Lin"},{"@type":"Person","name":"Jessica McNamee"},{"@type":"Person","name":"Martyn Ford"},{"@type":"Person","name":"Josh Lawson"}],"director":[{"@type":"Person","name":"Simon McQuoid"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":7.7,"bestRating":10,"worstRating":0,"ratingCount":2887}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="css/style.css?v=21">
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>

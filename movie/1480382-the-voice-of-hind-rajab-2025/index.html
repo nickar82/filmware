@@ -19,13 +19,13 @@
 <meta name="twitter:title" content="The Voice of Hind Rajab (2025): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="The Voice of Hind Rajab (2025): January 29, 2024. Red Crescent volunteers receive an emergency call. A five-year old girl is trapped in a car under fire in…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/nBraEAWIC4DMf5lybx8fNiidtW3.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"The Voice of Hind Rajab","description":"January 29, 2024. Red Crescent volunteers receive an emergency call. A five-year old girl is trapped in a car under fire in Gaza, pleading for rescue. While trying to keep her on the line, they do everything they can to get an ambulance to her. Her name was Hind Rajab.","image":"https://image.tmdb.org/t/p/w500/q7M8kQB46T11vmDMD6E239jsqTz.jpg","datePublished":"2025-09-10","genre":["Drama","History"],"actor":[{"@type":"Person","name":"Hind Rajab"},{"@type":"Person","name":"Motaz Malhees"},{"@type":"Person","name":"Saja Kilani"},{"@type":"Person","name":"Amer Hlehel"},{"@type":"Person","name":"Clara Khoury"},{"@type":"Person","name":"Nesbat Serhan"}],"director":[{"@type":"Person","name":"Kaouther Ben Hania"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.1,"bestRating":10,"worstRating":0,"ratingCount":407}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"The Voice of Hind Rajab","description":"January 29, 2024. Red Crescent volunteers receive an emergency call. A five-year old girl is trapped in a car under fire in Gaza, pleading for rescue. While trying to keep her on the line, they do everything they can to get an ambulance to her. Her name was Hind Rajab.","image":"https://image.tmdb.org/t/p/w500/q7M8kQB46T11vmDMD6E239jsqTz.jpg","datePublished":"2025-09-10","genre":["Drama","History"],"actor":[{"@type":"Person","name":"Hind Rajab"},{"@type":"Person","name":"Motaz Malhees"},{"@type":"Person","name":"Saja Kilani"},{"@type":"Person","name":"Amer Hlehel"},{"@type":"Person","name":"Clara Khoury"},{"@type":"Person","name":"Nesbat Serhan"}],"director":[{"@type":"Person","name":"Kaouther Ben Hania"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":8.1,"bestRating":10,"worstRating":0,"ratingCount":413}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="css/style.css?v=21">
@@ -42,6 +42,7 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
@@ -75,7 +76,15 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
@@ -84,7 +93,7 @@
     </div>
   </section>
 
-  <section class="band" id="monthly" hidden>
+  <section class="band dark2" id="monthly" hidden>
     <div class="wrap">
       <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
       <p class="mut" id="mLead"></p>
