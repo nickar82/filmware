@@ -19,13 +19,13 @@
 <meta name="twitter:title" content="Venom (2018): ratings, cast, trailer and where to watch | Flickhoney">
 <meta name="twitter:description" content="Venom (2018): Investigative journalist Eddie Brock attempts a comeback following a scandal, but accidentally becomes the host of Venom, a violent, super…">
 <meta name="twitter:image" content="https://image.tmdb.org/t/p/w1280/VuukZLgaCrho2Ar8Scl9HtV3yD.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Venom","description":"Investigative journalist Eddie Brock attempts a comeback following a scandal, but accidentally becomes the host of Venom, a violent, super powerful alien symbiote. Soon, he must rely on his newfound powers to protect the world from a shadowy organization looking for a symbiote of their own.","image":"https://image.tmdb.org/t/p/w500/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg","datePublished":"2018-09-28","genre":["Science Fiction","Action"],"actor":[{"@type":"Person","name":"Tom Hardy"},{"@type":"Person","name":"Michelle Williams"},{"@type":"Person","name":"Riz Ahmed"},{"@type":"Person","name":"Scott Haze"},{"@type":"Person","name":"Reid Scott"},{"@type":"Person","name":"Jenny Slate"}],"director":[{"@type":"Person","name":"Ruben Fleischer"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":6.8,"bestRating":10,"worstRating":0,"ratingCount":17877}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Movie","name":"Venom","description":"Investigative journalist Eddie Brock attempts a comeback following a scandal, but accidentally becomes the host of Venom, a violent, super powerful alien symbiote. Soon, he must rely on his newfound powers to protect the world from a shadowy organization looking for a symbiote of their own.","image":"https://image.tmdb.org/t/p/w500/2uNW4WbgBXL25BAbXGLnLqX71Sw.jpg","datePublished":"2018-09-28","genre":["Science Fiction","Action"],"actor":[{"@type":"Person","name":"Tom Hardy"},{"@type":"Person","name":"Michelle Williams"},{"@type":"Person","name":"Riz Ahmed"},{"@type":"Person","name":"Scott Haze"},{"@type":"Person","name":"Reid Scott"},{"@type":"Person","name":"Jenny Slate"}],"director":[{"@type":"Person","name":"Ruben Fleischer"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":6.8,"bestRating":10,"worstRating":0,"ratingCount":17972}}</script>
 <!--/seo-->
 <meta name="google-adsense-account" content="ca-pub-9998734808633197">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto+Condensed:wght@700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="css/style.css?v=21">
@@ -42,10 +42,12 @@
   <nav class="links" aria-label="Main">
     <a href="#" data-go="trending">Trending</a>
     <a href="#" data-go="discover">Discover</a>
+    <a href="#" data-go="cinema">In theaters</a>
     <a href="#" data-go="browse">All movies</a>
     <a href="#" data-go="mylist">My lists <b id="toCount">0</b></a>
     <a href="https://bingehoney.com" class="sister" target="_blank" rel="noopener" title="TV series on BingeHoney">Series ↗</a>
     <a href="https://levelhoney.com" class="sister" target="_blank" rel="noopener" title="Video games on LevelHoney">Games ↗</a>
+    <a href="https://tunehoney.com" class="sister" target="_blank" rel="noopener" title="Music on TuneHoney">Music ↗</a>
   </nav>
   <form class="search" id="searchForm" role="search">
     <input id="q" type="search" placeholder="Search movies" aria-label="Search movies" autocomplete="off">
@@ -74,12 +76,28 @@
     </div>
   </section>
 
-  <section class="band dark2" id="otd" hidden>
+  <section class="band dark2" id="cinema" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="cTitle">Now in theaters</h2><div class="mchips"><button class="mchip" data-cin="now" aria-pressed="true">In theaters</button><button class="mchip" data-cin="soon" aria-pressed="false">Coming soon</button></div></div>
+      <p class="mut" id="cLead"></p>
+      <div class="row" id="cRow"></div>
+    </div>
+  </section>
+
+  <section class="band" id="otd" hidden>
     <div class="wrap">
       <h2>On this day</h2>
       <p class="mut" id="otdLead"></p>
       <div class="row" id="otdRow"></div>
       <p class="dykline" id="homeDyk" hidden></p>
+    </div>
+  </section>
+
+  <section class="band dark2" id="monthly" hidden>
+    <div class="wrap">
+      <div class="mhead"><h2 id="mTitle">Top of the month</h2><div class="mchips" id="mMonths"></div></div>
+      <p class="mut" id="mLead"></p>
+      <div class="row" id="mRow"></div>
     </div>
   </section>
 
@@ -147,7 +165,7 @@
 <footer class="foot">
   <div class="wrap">
     <div><a class="logo" href="#"><svg class="mark" aria-hidden="true"><use href="#reel"/></svg><span class="word">FLICK<b>HONEY</b></span></a>
-    <p>A <a href="https://www.nickar82.com" target="_blank" rel="noopener">Nickar82</a> project · <a href="#" data-open-pro>Flickhoney Pro</a> · Series on <a href="https://bingehoney.com" class="sisterf" target="_blank" rel="noopener">BingeHoney</a> · Games on <a href="https://levelhoney.com" class="sisterf" target="_blank" rel="noopener">LevelHoney</a></p></div>
+    <p>A <a href="https://www.nickar82.com" target="_blank" rel="noopener">Nickar82</a> project · <a href="#" data-open-pro>Flickhoney Pro</a> · Series on <a href="https://bingehoney.com" class="sisterf" target="_blank" rel="noopener">BingeHoney</a> · Games on <a href="https://levelhoney.com" class="sisterf" target="_blank" rel="noopener">LevelHoney</a> · Music on <a href="https://tunehoney.com" class="sisterf" target="_blank" rel="noopener">TuneHoney</a></p></div>
     <p class="credit">Movie data and images from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming data from <a href="https://www.justwatch.com" target="_blank" rel="noopener">JustWatch</a>. Ratings from <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>.</p>
   </div>
 </footer>
